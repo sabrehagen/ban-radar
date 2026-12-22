@@ -936,6 +936,16 @@ class TestCauseAttribution(unittest.TestCase):
             kw = [r for r in db.cause_leaderboard(source="keyword") if r["id"] == "rate_limit_quota"]
             self.assertEqual(kw[0]["posts"], 1)
             self.assertEqual(kw[0]["sources"], "keyword")
+
+            # Filtering out samples / non-ban reports / other providers works cleanly.
+            sample = self._post("t3_demo999")
+            sample.provider = "anthropic"
+            sample.is_ban_report = True
+            sample.causes = [{"id": "rate_limit_quota", "strength": 1.0}]
+            db.upsert_post(sample)
+            no_samples = db.cause_leaderboard(hide_samples=True)
+            mine_no_samples = [r for r in no_samples if r["id"] == "rate_limit_quota"]
+            self.assertEqual(mine_no_samples[0]["posts"], 1)
             del post_id
         finally:
             db.close()

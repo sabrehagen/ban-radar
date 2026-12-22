@@ -10,6 +10,7 @@ Providers covered out of the box: **Anthropic (Claude)**, **OpenAI (ChatGPT)**, 
 MiniMax, Cohere and NVIDIA. Adding one is a two-line config edit.
 
 Architecture and the reasoning behind every choice: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
+How the original data was collected & how to expand it: **[docs/DATA_PROVENANCE.md](docs/DATA_PROVENANCE.md)**.
 HTTP API contract: **[docs/API.md](docs/API.md)**.
 
 ---
@@ -220,17 +221,13 @@ Precedence is **manual override → classifier → fingerprint**, and the result
 
 ## Dashboard
 
-`http://127.0.0.1:8137` — vanilla JS, inline SVG charts, no CDN, works offline.
+`http://127.0.0.1:8137` — minimal 8-bit header (`BAN RADAR · X + Reddit`) over a pure-black monochrome X-style vertical timeline. Vanilla JS, crisp 8-bit inline SVG charts, no CDN, works offline.
 
-- Overview cards: total, last 7 days, research-relevant, duplicates, irrelevant.
-- Filters: platform, provider, category, ban type, date range, research-only, hide-irrelevant,
-  show-duplicates, free-text search, sort. **All filters are URL-shareable.**
-- Charts: daily volume stacked by category, posts by provider, daily volume by platform.
-- Post table: expandable text, outbound link, platform/provider badges, category chips,
-  relative age, engagement, AI reason summary, confidence, duplicate badge.
-- Per-row **re-tag** editor (categories, ban type, mark-irrelevant, note) with optimistic updates.
-- **Cause leaderboard** with group chips, per-method counts, example posts and drill-down.
-- **X / tweet feed** strip and the **provider policy clauses** panel, both click-to-filter.
+- **Direct links to every referenced post:** linked titles, explicit `Open on Reddit ↗` / `Open on X ↗` buttons, visible clickable permalinks, `Copy link`, clickable authors (`@handle` / `u/user`) and communities (`r/...`), linkified URLs in expanded post text, and clickable `Also posted` / `Canonical post` links for merged crossposts.
+- **Sticky "Why people get banned" sidebar:** primary ranked **Categories** breakdown (with a toggleable **Causes** leaderboard view & clickable example links), updating live by platform and provider.
+- **Focused controls:** X-style `All | X | Reddit` top tabs, free-text search, provider filter, and a 2-way **Recency | Relevancy** sort toggle (`Hide noise`, `Hide samples`, and `Duplicates` switches). **All filters are URL-shareable.**
+- **Per-row Re-tag editor:** override categories, ban type, observed policy clause, noise/irrelevant flag, and notes.
+- **Collapsible Charts & Policy Clauses drawer** + **`Export report (.md)`** preserving active filters (`GET /api/report`).
 
 ---
 
@@ -299,7 +296,7 @@ ban_radar/
   dashboard/               index.html  styles.css  app.js
 fixtures/                  sample_reddit.jsonl  sample_x.jsonl
 tests/                     test_pipeline_units.py
-docs/                      ARCHITECTURE.md  API.md
+docs/                      ARCHITECTURE.md  API.md  DATA_PROVENANCE.md
 systemd/                   ban-radar.service  ban-radar.timer
 data/                      ban_radar.db, logs (gitignored)
 ```

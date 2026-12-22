@@ -167,8 +167,8 @@ Ranked "why are people getting blocked" counts. Every number is a count of **dis
 that hit that cause — never a term frequency — and the response always carries the sample size so
 a count can be read against its denominator.
 
-Filters: `?window=<days>` (0 = all time), `?platform=reddit|x`, `?cause=<id>`,
-`?source=keyword|model`, `?ban_reports=1`.
+Filters: `?window=<days>` (0 = all time), `?platform=reddit|x`, `?provider=<slug>`, `?cause=<id>`,
+`?source=keyword|model`, `?ban_reports=1`, `?irrelevant=0`, `?samples=0`.
 
 ```json
 {"sample": {"posts": 127, "attributed": 114, "window_days": 0,

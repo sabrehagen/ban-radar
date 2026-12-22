@@ -248,59 +248,58 @@ class Handler(BaseHTTPRequestHandler):
 
         window = _int(query.get("window"), 0) or 0
         platform = _one(multi, query, "platform")
+        provider = _one(multi, query, "provider")
         cause = _one(multi, query, "cause")
         source = _one(multi, query, "source")
         ban_reports_only = query.get("ban_reports") in {"1", "true", "yes"}
+        hide_irrelevant = query.get("irrelevant") in {"0", "false", "no"}
+        hide_samples = query.get("samples") in {"0", "false", "no"}
 
-        rows = self.db.cause_leaderboard(
+        scope_kwargs = dict(
             window_days=window or None,
             platform=platform or "",
+            provider=provider or "",
+            hide_samples=hide_samples,
+            hide_irrelevant=hide_irrelevant,
+            ban_reports_only=ban_reports_only,
+        )
+
+        rows = self.db.cause_leaderboard(
             cause_id=cause or "",
             source=source or "",
+            **scope_kwargs,
         )
 
         # Sample size for the same filters, so counts have a denominator.
-        sample_sql = [
-            "SELECT COUNT(*) FROM posts WHERE (duplicate_of = '' OR duplicate_of IS NULL)"
-        ]
-        params: list[Any] = []
-        if window:
-            from datetime import timedelta
-
-            cutoff = int((models.utcnow() - timedelta(days=window)).timestamp())
-            sample_sql.append("AND created_epoch >= ?")
-            params.append(cutoff)
-        if platform:
-            sample_sql.append("AND platform = ?")
-            params.append(platform)
-        sample_total = int(self.db.conn.execute(" ".join(sample_sql), params).fetchone()[0])
-
-        cause_filter = (
-            "AND cause_id = ?" if cause else ""
-        )
-        attributed = int(
+        sample_where, sample_params = self.db._cause_post_clauses(**scope_kwargs)
+        sample_total = int(
             self.db.conn.execute(
-                "SELECT COUNT(DISTINCT p.id) FROM post_causes c JOIN posts p ON p.id=c.post_id "
-                "WHERE (p.duplicate_of = '' OR p.duplicate_of IS NULL) " + cause_filter,
-                [cause] if cause else [],
+                f"SELECT COUNT(*) FROM posts p WHERE {' AND '.join(sample_where)}",
+                sample_params,
             ).fetchone()[0]
         )
-        if ban_reports_only:
-            rows = [
-                r
-                for r in rows
-                if self.db.conn.execute(
-                    "SELECT COUNT(*) FROM posts p JOIN post_causes c ON c.post_id=p.id "
-                    "WHERE c.cause_id=? AND p.is_ban_report=1",
-                    (r["id"],),
-                ).fetchone()[0]
-            ]
+
+        attr_where = list(sample_where)
+        attr_params = list(sample_params)
+        if cause:
+            attr_where.append("c.cause_id = ?")
+            attr_params.append(cause)
+        if source:
+            attr_where.append("c.source = ?")
+            attr_params.append(source)
+        attributed = int(
+            self.db.conn.execute(
+                f"SELECT COUNT(DISTINCT p.id) FROM post_causes c JOIN posts p ON p.id=c.post_id "
+                f"WHERE {' AND '.join(attr_where)}",
+                attr_params,
+            ).fetchone()[0]
+        )
 
         items: list[dict[str, Any]] = []
         for r in rows:
             cid = str(r["id"])
             meta = by_id.get(cid, {})
-            plats = self.db.cause_platforms(cid, source=source or "")
+            plats = self.db.cause_platforms(cid, source=source or "", **scope_kwargs)
             items.append(
                 {
                     "id": cid,
@@ -311,7 +310,7 @@ class Handler(BaseHTTPRequestHandler):
                     "share": round(int(r["posts"]) / attributed, 4) if attributed else 0.0,
                     "sources": sorted(str(s) for s in str(r.get("sources") or "").split(",") if s),
                     "by_platform": plats,
-                    "examples": self.db.cause_examples(cid, limit=5, source=source or ""),
+                    "examples": self.db.cause_examples(cid, limit=5, source=source or "", **scope_kwargs),
                 }
             )
         items.sort(key=lambda x: (-x["count"], x["id"]))

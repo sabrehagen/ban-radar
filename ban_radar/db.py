@@ -490,20 +490,16 @@ class Database:
             touched += 1
         return touched
 
-    def cause_leaderboard(
+    def _cause_post_clauses(
         self,
+        *,
         window_days: int | None = None,
         platform: str = "",
-        cause_id: str = "",
-        source: str = "",
-    ) -> list[dict[str, Any]]:
-        """Ranked cause counts: one count per post, never per mention.
-
-        One row per cause, whatever the attribution source: a post the keyword
-        matcher *and* the model both flagged counts once, not twice. Pass
-        `source` to restrict the count to a single attribution method.
-        """
-        # Duplicate rows are marked with '' or NULL depending on path, so both.
+        provider: str = "",
+        hide_samples: bool = False,
+        hide_irrelevant: bool = False,
+        ban_reports_only: bool = False,
+    ) -> tuple[list[str], list[Any]]:
         where = ["(p.duplicate_of = '' OR p.duplicate_of IS NULL)"]
         params: list[Any] = []
         if window_days:
@@ -513,6 +509,49 @@ class Database:
         if platform:
             where.append("p.platform = ?")
             params.append(platform)
+        if provider:
+            where.append("p.provider = ?")
+            params.append(provider)
+        if hide_samples:
+            where.append(
+                "LOWER(p.external_id) NOT LIKE 't3_demo%' AND LOWER(p.external_id) NOT LIKE '19demo%'"
+            )
+        if hide_irrelevant:
+            where.append("p.id NOT IN (SELECT post_id FROM overrides WHERE irrelevant = 1)")
+            where.append(
+                "((p.is_ban_report = 1 AND p.det_categories_json NOT LIKE '%\"false_positive\"%') "
+                "OR p.id IN (SELECT post_id FROM overrides WHERE irrelevant = 0))"
+            )
+        elif ban_reports_only:
+            where.append("p.is_ban_report = 1")
+        return where, params
+
+    def cause_leaderboard(
+        self,
+        window_days: int | None = None,
+        platform: str = "",
+        cause_id: str = "",
+        source: str = "",
+        *,
+        provider: str = "",
+        hide_samples: bool = False,
+        hide_irrelevant: bool = False,
+        ban_reports_only: bool = False,
+    ) -> list[dict[str, Any]]:
+        """Ranked cause counts: one count per post, never per mention.
+
+        One row per cause, whatever the attribution source: a post the keyword
+        matcher *and* the model both flagged counts once, not twice. Pass
+        `source` to restrict the count to a single attribution method.
+        """
+        where, params = self._cause_post_clauses(
+            window_days=window_days,
+            platform=platform,
+            provider=provider,
+            hide_samples=hide_samples,
+            hide_irrelevant=hide_irrelevant,
+            ban_reports_only=ban_reports_only,
+        )
         if cause_id:
             where.append("c.cause_id = ?")
             params.append(cause_id)
@@ -532,43 +571,87 @@ class Database:
         """
         return [dict(r) for r in self.conn.execute(sql, params)]
 
-    def cause_platforms(self, cause_id: str, source: str = "") -> dict[str, int]:
+    def cause_platforms(
+        self,
+        cause_id: str,
+        source: str = "",
+        *,
+        window_days: int | None = None,
+        platform: str = "",
+        provider: str = "",
+        hide_samples: bool = False,
+        hide_irrelevant: bool = False,
+        ban_reports_only: bool = False,
+    ) -> dict[str, int]:
         """How many posts of each platform hit `cause_id`."""
-        src_sql = " AND c.source = ?" if source else ""
-        params: list[Any] = [cause_id] + ([source] if source else [])
+        where, params = self._cause_post_clauses(
+            window_days=window_days,
+            platform=platform,
+            provider=provider,
+            hide_samples=hide_samples,
+            hide_irrelevant=hide_irrelevant,
+            ban_reports_only=ban_reports_only,
+        )
+        where.append("c.cause_id = ?")
+        params.append(cause_id)
+        if source:
+            where.append("c.source = ?")
+            params.append(source)
         rows = self.conn.execute(
-            """SELECT p.platform AS platform, COUNT(DISTINCT p.id) AS n
-                 FROM post_causes c JOIN posts p ON p.id = c.post_id
-                WHERE c.cause_id = ? AND (p.duplicate_of = '' OR p.duplicate_of IS NULL)"""
-            + src_sql
-            + " GROUP BY p.platform",
+            f"""SELECT p.platform AS platform, COUNT(DISTINCT p.id) AS n
+                  FROM post_causes c JOIN posts p ON p.id = c.post_id
+                 WHERE {' AND '.join(where)}
+                 GROUP BY p.platform""",
             params,
         ).fetchall()
         return {str(r["platform"]): int(r["n"]) for r in rows}
 
-    def cause_examples(self, cause_id: str, limit: int = 5, source: str = "") -> list[dict[str, Any]]:
+    def cause_examples(
+        self,
+        cause_id: str,
+        limit: int = 5,
+        source: str = "",
+        *,
+        window_days: int | None = None,
+        platform: str = "",
+        provider: str = "",
+        hide_samples: bool = False,
+        hide_irrelevant: bool = False,
+        ban_reports_only: bool = False,
+    ) -> list[dict[str, Any]]:
         """A few real posts behind a cause, newest first, so a count is auditable.
 
         Grouped by post: a post the keyword matcher and the model both attributed
         has two rows in `post_causes`, and listing it twice made the sample look
         like a bug. Evidence from whichever layer recorded one wins.
         """
-        src_sql = " AND c.source = ?" if source else ""
-        params: list[Any] = [cause_id] + ([source] if source else []) + [int(limit)]
+        where, params = self._cause_post_clauses(
+            window_days=window_days,
+            platform=platform,
+            provider=provider,
+            hide_samples=hide_samples,
+            hide_irrelevant=hide_irrelevant,
+            ban_reports_only=ban_reports_only,
+        )
+        where.append("c.cause_id = ?")
+        params.append(cause_id)
+        if source:
+            where.append("c.source = ?")
+            params.append(source)
+        params.append(int(limit))
         rows = self.conn.execute(
-            """SELECT p.id                     AS id,
-                      p.title                 AS title,
-                      p.url                   AS url,
-                      p.platform              AS platform,
-                      p.provider              AS provider,
-                      p.created_epoch         AS created_epoch,
-                      p.reason_summary        AS reason_summary,
-                      MAX(c.evidence)         AS evidence,
-                      GROUP_CONCAT(DISTINCT c.source) AS source
-                 FROM post_causes c JOIN posts p ON p.id = c.post_id
-                WHERE c.cause_id = ? AND (p.duplicate_of = '' OR p.duplicate_of IS NULL)"""
-            + src_sql
-            + " GROUP BY p.id ORDER BY p.created_epoch DESC LIMIT ?",
+            f"""SELECT p.id                     AS id,
+                       p.title                 AS title,
+                       p.url                   AS url,
+                       p.platform              AS platform,
+                       p.provider              AS provider,
+                       p.created_epoch         AS created_epoch,
+                       p.reason_summary        AS reason_summary,
+                       MAX(c.evidence)         AS evidence,
+                       GROUP_CONCAT(DISTINCT c.source) AS source
+                  FROM post_causes c JOIN posts p ON p.id = c.post_id
+                 WHERE {' AND '.join(where)}
+                 GROUP BY p.id ORDER BY p.created_epoch DESC LIMIT ?""",
             params,
         ).fetchall()
         out: list[dict[str, Any]] = []

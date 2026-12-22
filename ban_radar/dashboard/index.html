@@ -3,340 +3,220 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<meta name="description" content="Ban Radar — monitors Reddit and X for posts about being blocked, refused or banned by AI providers.">
-<title>Ban Radar</title>
-<link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='none' stroke='%230e7c6b' stroke-width='2'/><circle cx='8' cy='8' r='2' fill='%230e7c6b'/></svg>">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Ban Radar — X + Reddit feed of AI provider bans, suspensions, and refusals.">
+<title>BAN RADAR — X + Reddit</title>
+<link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><rect width='16' height='16' fill='%23000000'/><rect x='4' y='1' width='8' height='2' fill='%23ffffff'/><rect x='2' y='3' width='2' height='2' fill='%23ffffff'/><rect x='12' y='3' width='2' height='2' fill='%23ffffff'/><rect x='1' y='5' width='2' height='6' fill='%23ffffff'/><rect x='13' y='5' width='2' height='6' fill='%23ffffff'/><rect x='2' y='11' width='2' height='2' fill='%23ffffff'/><rect x='12' y='11' width='2' height='2' fill='%23ffffff'/><rect x='4' y='13' width='8' height='2' fill='%23ffffff'/><rect x='7' y='7' width='2' height='2' fill='%23ffffff'/><rect x='10' y='4' width='2' height='2' fill='%23ff2a4b'/></svg>">
 <script>
-/* The Python server exposes the dashboard assets under /static/*. Opening this
-   file straight off disk (file://) has no static/ directory beside it, so pick
-   whichever relative path resolves. Written during parsing, so both tags land
-   in the right place in the document. */
 var ASSET_BASE = location.protocol === "file:" ? "" : "static/";
 document.write('<link rel="stylesheet" href="' + ASSET_BASE + 'styles.css">');
 </script>
 </head>
 <body>
-<a class="skip-link" href="#posts">Skip to post table</a>
+<a class="skip-link" href="#posts">Skip to feed</a>
 
 <header class="topbar">
   <div class="topbar-inner">
-    <div class="brand">
-      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-        <circle cx="16" cy="16" r="14" class="bm-ring"/>
-        <circle cx="16" cy="16" r="9" class="bm-ring"/>
-        <circle cx="16" cy="16" r="3.4" class="bm-core"/>
-        <path d="M16 16 L30 8" class="bm-sweep"/>
+    <a class="brand" href="./" id="brand-home" title="Ban Radar home">
+      <svg class="brand-mark" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+        <rect x="4" y="0" width="8" height="1" fill="#ffffff"/>
+        <rect x="2" y="1" width="2" height="1" fill="#ffffff"/>
+        <rect x="12" y="1" width="2" height="1" fill="#ffffff"/>
+        <rect x="1" y="2" width="1" height="2" fill="#ffffff"/>
+        <rect x="14" y="2" width="1" height="2" fill="#ffffff"/>
+        <rect x="0" y="4" width="1" height="8" fill="#ffffff"/>
+        <rect x="15" y="4" width="1" height="8" fill="#ffffff"/>
+        <rect x="1" y="12" width="1" height="2" fill="#ffffff"/>
+        <rect x="14" y="12" width="1" height="2" fill="#ffffff"/>
+        <rect x="2" y="14" width="2" height="1" fill="#ffffff"/>
+        <rect x="12" y="14" width="2" height="1" fill="#ffffff"/>
+        <rect x="4" y="15" width="8" height="1" fill="#ffffff"/>
+        <rect x="5" y="3" width="6" height="1" fill="#555555"/>
+        <rect x="3" y="5" width="1" height="6" fill="#555555"/>
+        <rect x="12" y="5" width="1" height="6" fill="#555555"/>
+        <rect x="5" y="12" width="6" height="1" fill="#555555"/>
+        <rect x="7" y="1" width="1" height="14" fill="#2f3336"/>
+        <rect x="1" y="7" width="14" height="1" fill="#2f3336"/>
+        <rect x="7" y="7" width="2" height="2" fill="#ffffff"/>
+        <rect x="9" y="6" width="1" height="1" fill="#a0a4a8"/>
+        <rect x="10" y="5" width="1" height="1" fill="#d0d4d8"/>
+        <rect x="11" y="4" width="2" height="2" fill="#ff2a4b" class="bm-blip"/>
       </svg>
       <div class="brand-text">
-        <h1>Ban Radar</h1>
-        <p class="brand-sub">Reddit + X monitor for blocks, refusals and bans by AI providers</p>
+        <h1>BAN RADAR</h1>
+        <span class="brand-sub">X + Reddit</span>
       </div>
-    </div>
-
-    <div class="topbar-status">
-      <div class="lastrun">
-        <span class="lastrun-label">Last cycle</span>
-        <span id="last-run" class="lastrun-value">loading…</span>
-        <span id="last-run-status" class="pill pill-muted" role="status">—</span>
-      </div>
-      <div id="source-health" class="sources" aria-label="Source health"></div>
-      <div class="topbar-actions">
-        <button id="btn-refresh" class="btn btn-icon" type="button" aria-label="Refresh data" title="Refresh data">
-          <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 3a7 7 0 1 0 6.3 4M10 3V1m0 2 3-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-        </button>
-        <button id="btn-theme" class="btn btn-icon" type="button" aria-label="Switch colour theme" title="Switch colour theme">
-          <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 2v2m0 12v2M2 10h2m12 0h2M4.9 4.9l1.4 1.4m7.4 7.4 1.4 1.4m0-10.2-1.4 1.4M6.3 13.7l-1.4 1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/><circle cx="10" cy="10" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-        </button>
-        <button id="btn-ingest" class="btn btn-primary" type="button">
-          <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 3v9m0 0 3.2-3.2M10 12 6.8 8.8M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span>Ingest now</span>
-        </button>
-      </div>
-    </div>
+    </a>
   </div>
 </header>
 
 <div id="banner" class="banner" role="alert" hidden>
-  <svg class="banner-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 2.8 18 17H2L10 2.8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 7.6v4.2M10 14.2v.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
   <div class="banner-body">
     <strong id="banner-title">API unreachable</strong>
     <p id="banner-text"></p>
   </div>
   <div class="banner-actions">
     <button id="banner-retry" class="btn btn-sm" type="button">Retry</button>
-    <button id="banner-dismiss" class="btn btn-sm btn-icon" type="button" aria-label="Dismiss error">
-      <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-    </button>
+    <button id="banner-dismiss" class="btn btn-sm" type="button" aria-label="Dismiss error">×</button>
   </div>
 </div>
 
-<main class="page">
-
-  <section class="cards" aria-label="Overview">
-    <article class="card" data-tone="accent">
-      <span class="card-label">Posts stored</span>
-      <span class="card-value" id="card-posts">—</span>
-      <span class="card-note" id="card-posts-note">in the local database</span>
-    </article>
-    <article class="card" data-tone="info">
-      <span class="card-label">Last 7 days</span>
-      <span class="card-value" id="card-7d">—</span>
-      <span class="card-note" id="card-7d-note">new ban reports</span>
-    </article>
-    <article class="card" data-tone="research">
-      <span class="card-label">Research-relevant</span>
-      <span class="card-value" id="card-research">—</span>
-      <span class="card-note" id="card-research-note">reason is AI research</span>
-    </article>
-    <article class="card" data-tone="dup">
-      <span class="card-label">Duplicates</span>
-      <span class="card-value" id="card-dupes">—</span>
-      <span class="card-note" id="card-dupes-note">hidden by the dedupe toggle</span>
-    </article>
-    <article class="card" data-tone="muted">
-      <span class="card-label">Marked irrelevant</span>
-      <span class="card-value" id="card-irrelevant">—</span>
-      <span class="card-note" id="card-irrelevant-note">false positives</span>
-    </article>
-  </section>
-
-  <section class="panel filters" aria-label="Filters">
-    <div class="filters-grid">
-      <div class="field field-wide">
-        <span class="field-label" id="lbl-platform">Platform</span>
-        <div class="chiptoggle" id="filter-platform" role="group" aria-labelledby="lbl-platform">
-          <button type="button" class="chip-toggle" data-platform="reddit" aria-pressed="false">Reddit</button>
-          <button type="button" class="chip-toggle" data-platform="x" aria-pressed="false">X</button>
+<div class="shell">
+  <aside class="sidebar" aria-label="Why people get banned">
+    <div class="sidebar-sticky">
+      <div class="sidebar-head">
+        <h2>Why people get banned</h2>
+        <div class="seg-mini" role="tablist" aria-label="Breakdown mode">
+          <button type="button" class="seg-mini-btn is-active" data-side-mode="categories" role="tab" aria-selected="true">Categories</button>
+          <button type="button" class="seg-mini-btn" data-side-mode="causes" role="tab" aria-selected="false">Causes</button>
         </div>
       </div>
 
-      <div class="field field-wide">
-        <label class="field-label" for="filter-q">Search</label>
-        <input id="filter-q" class="input" type="search" placeholder="title, text, author, reason…" autocomplete="off" spellcheck="false">
+      <div id="sidebar-categories-pane">
+        <p class="sidebar-note" id="category-summary">Loading…</p>
+        <ul class="cat-rank-list" id="category-rank-list"></ul>
       </div>
 
-      <div class="field">
-        <label class="field-label" for="filter-provider">Provider</label>
-        <select id="filter-provider" class="input"><option value="">All providers</option></select>
+      <div id="sidebar-causes-pane" hidden>
+        <p class="sidebar-note" id="causes-sub">Loading causes…</p>
+        <div class="cause-groups" id="causes-groups" role="group" aria-label="Filter cause group"></div>
+        <ul class="cat-rank-list" id="causes-list"></ul>
+        <p class="sidebar-empty" id="causes-empty" hidden>No causes attributed for current filters.</p>
       </div>
 
-      <div class="field">
-        <label class="field-label" for="filter-bantype">Ban type</label>
-        <select id="filter-bantype" class="input"><option value="">All ban types</option></select>
+      <div class="sidebar-foot">
+        <button type="button" class="side-action" id="btn-toggle-extras" aria-expanded="false" aria-controls="extras-drawer">
+          Show charts &amp; policy clauses
+        </button>
+        <a class="side-action" id="btn-export-md" href="/api/report?irrelevant=0&samples=0" download="ban-radar-report.md">
+          Export report (.md) ↗
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="feed-col" id="posts" aria-label="Ban and refusal feed">
+    <nav class="platform-tabs" id="platform-tabs" role="tablist" aria-label="Platform">
+      <button type="button" class="ptab is-active" data-platform="" role="tab" aria-selected="true">
+        <span>All</span>
+        <span class="ptab-count" id="tab-count-all"></span>
+      </button>
+      <button type="button" class="ptab" data-platform="x" role="tab" aria-selected="false">
+        <span>X</span>
+        <span class="ptab-count" id="tab-count-x"></span>
+      </button>
+      <button type="button" class="ptab" data-platform="reddit" role="tab" aria-selected="false">
+        <span>Reddit</span>
+        <span class="ptab-count" id="tab-count-reddit"></span>
+      </button>
+    </nav>
+
+    <div class="controls-bar" aria-label="Feed filters">
+      <div class="search-wrap">
+        <label class="sr-only" for="filter-q">Search posts</label>
+        <input id="filter-q" class="input search-input" type="search" placeholder="Search posts, authors, reasons…" autocomplete="off" spellcheck="false">
       </div>
 
-      <div class="field">
-        <label class="field-label" for="filter-range">Date range</label>
-        <select id="filter-range" class="input">
-          <option value="7">Last 7 days</option>
-          <option value="30">Last 30 days</option>
-          <option value="45" selected>Last 45 days</option>
-          <option value="90">Last 90 days</option>
-          <option value="custom">Custom…</option>
-        </select>
-      </div>
+      <label class="sr-only" for="filter-provider">Provider</label>
+      <select id="filter-provider" class="input select-provider">
+        <option value="">All providers</option>
+      </select>
 
-      <div class="field" id="custom-dates" hidden>
-        <span class="field-label" id="lbl-dates">Custom range</span>
-        <div class="daterange" role="group" aria-labelledby="lbl-dates">
-          <label class="sr-only" for="filter-from">From</label>
-          <input id="filter-from" class="input" type="date">
-          <span class="daterange-sep">→</span>
-          <label class="sr-only" for="filter-to">To</label>
-          <input id="filter-to" class="input" type="date">
-        </div>
+      <div class="sort-toggle" id="sort-toggle" role="group" aria-label="Sort order">
+        <button type="button" class="sort-btn is-active" data-sort="newest" aria-pressed="true" title="Newest posts first">Recency</button>
+        <button type="button" class="sort-btn" data-sort="engagement" aria-pressed="false" title="Most hits and engagement first">Relevancy</button>
       </div>
+    </div>
 
-      <div class="field">
-        <label class="field-label" for="filter-sort">Sort by</label>
-        <select id="filter-sort" class="input">
-          <option value="newest">Newest first</option>
-          <option value="oldest">Oldest first</option>
-          <option value="engagement">Engagement</option>
-          <option value="confidence">Confidence</option>
-        </select>
-      </div>
-
-      <div class="field field-wide">
-        <span class="field-label" id="lbl-category">Categories</span>
-        <div class="chips" id="filter-category" role="group" aria-labelledby="lbl-category"></div>
-      </div>
-
-      <div class="field field-wide toggles">
-        <label class="switch">
-          <input id="toggle-research" type="checkbox">
-          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
-          <span class="switch-text">Research-relevant only</span>
-        </label>
-        <label class="switch">
+    <div class="subbar">
+      <div class="subbar-status" id="filter-summary" role="status" aria-live="polite">Loading…</div>
+      <div class="subbar-toggles">
+        <label class="check-inline" title="Hide false positives and non-ban-report noise">
           <input id="toggle-irrelevant" type="checkbox" checked>
-          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
-          <span class="switch-text">Hide irrelevant</span>
+          <span>Hide noise</span>
         </label>
-        <label class="switch">
+        <label class="check-inline" title="Hide synthetic sample fixtures">
+          <input id="toggle-samples" type="checkbox" checked>
+          <span>Hide samples</span>
+        </label>
+        <label class="check-inline" title="Include merged crossposts and duplicates">
           <input id="toggle-duplicates" type="checkbox">
-          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
-          <span class="switch-text">Show duplicates</span>
+          <span>Duplicates</span>
         </label>
-        <button id="btn-clear-filters" class="btn btn-sm" type="button">Clear filters</button>
       </div>
     </div>
-    <p class="filter-summary" id="filter-summary" role="status" aria-live="polite"></p>
-  </section>
 
-  <section class="charts" aria-label="Charts">
-    <figure class="panel chart-panel chart-panel-wide">
-      <figcaption class="panel-head">
-        <h2>Daily volume by category</h2>
-        <span class="panel-sub" id="chart-volume-summary">—</span>
-      </figcaption>
-      <div class="chart" id="chart-volume" tabindex="0" role="img" aria-label="Stacked bar chart of daily post volume by category"></div>
-      <div class="legend" id="chart-volume-legend"></div>
-    </figure>
-
-    <figure class="panel chart-panel">
-      <figcaption class="panel-head">
-        <h2>Posts by provider</h2>
-        <span class="panel-sub" id="chart-provider-summary">—</span>
-      </figcaption>
-      <div class="chart" id="chart-provider" tabindex="0" role="img" aria-label="Horizontal bar chart of posts by provider"></div>
-    </figure>
-
-    <figure class="panel chart-panel">
-      <figcaption class="panel-head">
-        <h2>Daily volume by platform</h2>
-        <span class="panel-sub" id="chart-platform-summary">—</span>
-      </figcaption>
-      <div class="chart" id="chart-platform" tabindex="0" role="img" aria-label="Line chart of daily post volume by platform"></div>
-      <div class="legend" id="chart-platform-legend"></div>
-    </figure>
-  </section>
-
-  <section class="panel tablewrap" id="posts" aria-label="Post table">
-    <div class="table-toolbar">
-      <h2 class="table-title">Reports</h2>
-      <div class="table-toolbar-right">
-        <label class="inline-label" for="filter-limit">Per page</label>
-        <select id="filter-limit" class="input input-sm">
-          <option value="25">25</option>
-          <option value="50" selected>50</option>
-          <option value="100">100</option>
-          <option value="200">200</option>
-        </select>
-        <span class="pager-info" id="pager-info" role="status" aria-live="polite">—</span>
-        <div class="pager-buttons">
-          <button id="btn-prev" class="btn btn-sm" type="button" disabled>
-            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M12 5l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span>Prev</span>
-          </button>
-          <button id="btn-next" class="btn btn-sm" type="button" disabled>
-            <span>Next</span>
-            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M8 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
-        </div>
-      </div>
-    </div>
+    <div id="active-pills" class="active-pills" hidden></div>
+    <div id="x-fallback-note" class="feed-notice" hidden></div>
 
     <div id="posts-loading" class="skeleton-list" aria-hidden="true"></div>
 
     <div id="empty-state" class="empty-state" hidden>
-      <svg class="empty-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-        <circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="2" opacity=".35"/>
-        <circle cx="24" cy="24" r="10" fill="none" stroke="currentColor" stroke-width="2" opacity=".55"/>
-        <circle cx="24" cy="24" r="2.6" fill="currentColor"/>
-      </svg>
-      <h3 id="empty-title">Nothing here yet</h3>
+      <h3 id="empty-title">No matching posts</h3>
       <p id="empty-text"></p>
       <div class="empty-actions" id="empty-actions"></div>
     </div>
 
-    <div class="table-scroll">
-      <table class="posts" id="posts-table" hidden>
-        <caption class="sr-only">Posts reported as blocked, refused or banned by an AI provider. Use the Re-tag button on a row to override its classification.</caption>
-        <thead>
-          <tr>
-            <th scope="col">Post</th>
-            <th scope="col">Categories</th>
-            <th scope="col">Ban type</th>
-            <th scope="col">When</th>
-            <th scope="col">Engagement</th>
-            <th scope="col">Reason</th>
-            <th scope="col"><span class="sr-only">Row actions</span></th>
-          </tr>
-        </thead>
-        <tbody id="posts-tbody"></tbody>
-      </table>
-    </div>
-  </section>
+    <ol class="feed-list" id="feed-list" aria-label="Reported posts"></ol>
 
-  <section class="panel causes" id="causes" aria-label="Cause leaderboard">
-    <div class="causes-head">
-      <div>
-        <h2 class="causes-title">WHY THEY BLOCK IT // CAUSE LEADERBOARD</h2>
-        <p class="causes-sub" id="causes-sub">Counting posts, not mentions — each cause is counted once per post.</p>
-      </div>
-      <div class="causes-controls">
-        <label class="sr-only" for="causes-source">Attribution method</label>
-        <select id="causes-source" class="input input-sm">
-          <option value="" selected>Keyword + model</option>
-          <option value="keyword">Keyword matcher only</option>
-          <option value="model">Model only</option>
-        </select>
-        <label class="sr-only" for="causes-window">Time window</label>
-        <select id="causes-window" class="input input-sm">
-          <option value="0" selected>All time</option>
-          <option value="7">Last 7 days</option>
-          <option value="30">Last 30 days</option>
-          <option value="90">Last 90 days</option>
-        </select>
-        <label class="switch switch-sm">
-          <input id="causes-banreports" type="checkbox">
-          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
-          <span class="switch-text">Ban reports only</span>
-        </label>
-        <button type="button" class="btn btn-sm" id="causes-toggle" aria-expanded="true" aria-controls="causes-list">Hide</button>
+    <div class="pager" id="pager">
+      <span class="pager-info" id="pager-info" role="status" aria-live="polite">—</span>
+      <div class="pager-buttons">
+        <button id="btn-prev" class="btn btn-sm" type="button" disabled>← Prev</button>
+        <button id="btn-next" class="btn btn-sm" type="button" disabled>Next →</button>
       </div>
     </div>
-    <div class="causes-groups" id="causes-groups" role="group" aria-label="Filter by cause group"></div>
-    <ol class="causes-list" id="causes-list"></ol>
-    <p class="causes-empty" id="causes-empty" hidden>No causes attributed yet. Run an ingest cycle.</p>
-    <p class="causes-foot" id="causes-foot"></p>
-  </section>
 
-  <section class="panel tweets-strip" id="tweets-strip" aria-label="Latest X posts">
-    <div class="tweets-head">
-      <div class="tweets-head-left">
-        <span class="pixel-led" aria-hidden="true"></span>
-        <h2 class="tweets-title">X // TWEET FEED</h2>
-        <span class="tweets-sub" id="tweets-sub">loading…</span>
+    <section class="extras" id="extras-drawer" hidden aria-label="Charts and policy clauses">
+      <div class="extras-head">
+        <h2>Charts &amp; Policy Clauses</h2>
+        <button type="button" class="btn btn-sm" id="btn-hide-extras">Hide</button>
       </div>
-      <div class="causes-controls">
-        <button type="button" class="btn btn-sm" id="btn-filter-x">Filter X in table ↓</button>
-        <button type="button" class="btn btn-sm" id="tweets-toggle" aria-expanded="true" aria-controls="tweets-grid">Hide</button>
-      </div>
-    </div>
-    <ul class="tweets-grid" id="tweets-grid"></ul>
-    <p class="tweets-empty" id="tweets-empty" hidden>No X posts stored yet. Set X_BEARER_TOKEN in .env, or run <code>python3 run.py import</code>.</p>
-  </section>
 
-  <section class="panel policy" aria-label="Provider policy clauses" id="policy">
-    <div class="policy-head">
-      <div>
-        <h2 class="policy-title">PROVIDER POLICY CLAUSES</h2>
-        <p class="policy-sub" id="policy-sub">Clauses quoted from observed system prompts — click a clause to filter.</p>
-      </div>
-      <button type="button" class="btn btn-sm" id="policy-toggle" aria-expanded="true" aria-controls="policy-list">Hide</button>
-    </div>
-    <ul class="policy-list" id="policy-list" hidden></ul>
-    <p class="policy-empty" id="policy-empty" hidden>No policy clauses configured.</p>
-  </section>
+      <div class="charts-stack">
+        <figure class="chart-block">
+          <figcaption class="chart-head">
+            <h3>Daily volume by category</h3>
+            <span class="chart-sub" id="chart-volume-summary">—</span>
+          </figcaption>
+          <div class="chart" id="chart-volume" tabindex="0" role="img" aria-label="Stacked bar chart of daily post volume by category"></div>
+          <div class="legend" id="chart-volume-legend"></div>
+        </figure>
 
-  <footer class="page-footer">
-    <span>Ban Radar · local dashboard, no telemetry</span>
-    <span id="footer-meta" class="mono"></span>
-  </footer>
-</main>
+        <figure class="chart-block">
+          <figcaption class="chart-head">
+            <h3>Posts by provider</h3>
+            <span class="chart-sub" id="chart-provider-summary">—</span>
+          </figcaption>
+          <div class="chart" id="chart-provider" tabindex="0" role="img" aria-label="Horizontal bar chart of posts by provider"></div>
+        </figure>
+
+        <figure class="chart-block">
+          <figcaption class="chart-head">
+            <h3>Daily volume by platform</h3>
+            <span class="chart-sub" id="chart-platform-summary">—</span>
+          </figcaption>
+          <div class="chart" id="chart-platform" tabindex="0" role="img" aria-label="Line chart of daily post volume by platform"></div>
+          <div class="legend" id="chart-platform-legend"></div>
+        </figure>
+      </div>
+
+      <div class="policy-section" id="policy">
+        <div class="chart-head">
+          <h3>Provider policy clauses</h3>
+          <span class="chart-sub" id="policy-sub">Observed system prompt clauses</span>
+        </div>
+        <ul class="policy-list" id="policy-list"></ul>
+        <p class="sidebar-empty" id="policy-empty" hidden>No policy clauses configured.</p>
+      </div>
+    </section>
+
+    <footer class="feed-footer">
+      <span>Ban Radar · X + Reddit</span>
+      <span id="footer-meta" class="mono"></span>
+    </footer>
+  </main>
+</div>
 
 <div id="chart-tip" class="chart-tip" role="tooltip" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
