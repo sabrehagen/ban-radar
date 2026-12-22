@@ -1,0 +1,11 @@
+[Unit]
+Description=Run Ban Radar (__HUMAN__)
+
+[Timer]
+OnCalendar=__TIME__
+Persistent=true
+RandomizedDelaySec=120
+Unit=ban-radar.service
+
+[Install]
+WantedBy=timers.target

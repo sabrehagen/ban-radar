@@ -1,0 +1,13 @@
+[Unit]
+Description=Ban Radar — AI-provider ban/refusal monitor (one cycle)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=__PROJECT__
+ExecStart=/usr/bin/python3 -u __PROJECT__/run.py ingest
+StandardOutput=append:__PROJECT__/data/ban_radar.log
+StandardError=append:__PROJECT__/data/ban_radar.log
+TimeoutStartSec=1800
+Nice=10

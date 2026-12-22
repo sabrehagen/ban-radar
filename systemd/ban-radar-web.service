@@ -1,0 +1,22 @@
+[Unit]
+Description=Ban Radar — dashboard + JSON API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=__PROJECT__
+# Bound to every interface: UFW filters inbound (100.64.0.0/10 allowed for
+# Tailscale, 192.168.100.0/24 for the LAN, see config.yaml → server.host).
+ExecStart=/usr/bin/python3 -u __PROJECT__/run.py serve --host __HOST__ --port __PORT__
+Restart=always
+RestartSec=5
+# A wedged request handler should not survive forever; systemd restarts it.
+TimeoutStopSec=15
+KillSignal=SIGINT
+Nice=5
+StandardOutput=append:__PROJECT__/data/ban_radar_web.log
+StandardError=append:__PROJECT__/data/ban_radar_web.log
+
+[Install]
+WantedBy=default.target

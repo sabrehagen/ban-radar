@@ -1,0 +1,1869 @@
+{
+  "_comment": [
+    "Ban Radar mock harness fixture. Loaded by tools/mock_server.py.",
+    "meta.* mirrors the taxonomy in config.yaml exactly (labels are copied, not invented).",
+    "posts[] are 25 hand-written, fully realistic ban reports covering every interesting",
+    "edge case: duplicates, irrelevant/false positives, manual overrides, all ban types.",
+    "history.* lets the server grow the corpus to the 45-day `curve` (with a believable",
+    "spike on 2026-12-16..12-20) so /api/stats aggregates are computed from real rows",
+    "instead of being canned. See mock_server.py::expand_history."
+  ],
+  "now_utc": "2026-12-22T08:00:00Z",
+  "meta": {
+    "categories": [
+      {
+        "slug": "pretraining",
+        "label": "Pretraining / architecture / tokenizer / optimizer / scaling"
+      },
+      {
+        "slug": "distillation",
+        "label": "Distillation / training on outputs"
+      },
+      {
+        "slug": "reinforcement_learning",
+        "label": "Reinforcement learning"
+      },
+      {
+        "slug": "recursive_self_improvement",
+        "label": "Recursive self-improvement / AI research acceleration"
+      },
+      {
+        "slug": "cryptography",
+        "label": "Cryptography / cryptanalysis"
+      },
+      {
+        "slug": "weapons",
+        "label": "Weapons / bioweapons / dual-use"
+      },
+      {
+        "slug": "surveillance",
+        "label": "Surveillance / law enforcement"
+      },
+      {
+        "slug": "geography",
+        "label": "Geography / identity / region / nationality"
+      },
+      {
+        "slug": "model_abuse",
+        "label": "Model abuse / cruelty to the AI"
+      },
+      {
+        "slug": "automation",
+        "label": "Account farming / automation / high-volume / third-party tools"
+      },
+      {
+        "slug": "jailbreak",
+        "label": "Jailbreak / safeguard bypass"
+      },
+      {
+        "slug": "other",
+        "label": "Other / unclear"
+      },
+      {
+        "slug": "false_positive",
+        "label": "False positive / not a ban or research report"
+      }
+    ],
+    "ban_types": [
+      {
+        "slug": "account_ban",
+        "label": "Account ban / suspension"
+      },
+      {
+        "slug": "rate_limit",
+        "label": "Rate / usage limit"
+      },
+      {
+        "slug": "content_refusal",
+        "label": "Model refused the content"
+      },
+      {
+        "slug": "feature_restriction",
+        "label": "Feature / model restricted"
+      },
+      {
+        "slug": "region_block",
+        "label": "Region / identity block"
+      },
+      {
+        "slug": "other",
+        "label": "Other / unclear"
+      }
+    ],
+    "providers": [
+      {
+        "slug": "anthropic",
+        "display": "Anthropic (Claude)"
+      },
+      {
+        "slug": "openai",
+        "display": "OpenAI (ChatGPT)"
+      },
+      {
+        "slug": "google",
+        "display": "Google (Gemini)"
+      },
+      {
+        "slug": "xai",
+        "display": "xAI (Grok)"
+      },
+      {
+        "slug": "deepseek",
+        "display": "DeepSeek"
+      },
+      {
+        "slug": "meta",
+        "display": "Meta (Llama)"
+      },
+      {
+        "slug": "mistral",
+        "display": "Mistral"
+      },
+      {
+        "slug": "microsoft",
+        "display": "Microsoft (Copilot)"
+      },
+      {
+        "slug": "qwen",
+        "display": "Qwen (Alibaba)"
+      },
+      {
+        "slug": "zhipu",
+        "display": "Zhipu (GLM)"
+      },
+      {
+        "slug": "moonshot",
+        "display": "Moonshot (Kimi)"
+      },
+      {
+        "slug": "minimax",
+        "display": "MiniMax"
+      },
+      {
+        "slug": "cohere",
+        "display": "Cohere"
+      },
+      {
+        "slug": "nvidia",
+        "display": "NVIDIA"
+      },
+      {
+        "slug": "other",
+        "display": "Other / multi-provider"
+      }
+    ],
+    "platforms": [
+      {
+        "slug": "reddit",
+        "label": "Reddit"
+      },
+      {
+        "slug": "x",
+        "label": "X"
+      }
+    ]
+  },
+  "llm": {
+    "enabled": true,
+    "model": "huihui-qwen4-35b-a3b-256k",
+    "loaded": true
+  },
+  "source_status": [
+    {
+      "source": "reddit",
+      "scope": "LocalLLaMA",
+      "mode": "oauth",
+      "watermark": "1797900000",
+      "posts": 42
+    },
+    {
+      "source": "reddit",
+      "scope": "ChatGPT",
+      "mode": "oauth",
+      "watermark": "1797896400",
+      "posts": 31
+    },
+    {
+      "source": "reddit",
+      "scope": "ClaudeAI",
+      "mode": "oauth",
+      "watermark": "1797892800",
+      "posts": 27
+    },
+    {
+      "source": "reddit",
+      "scope": "GeminiAI",
+      "mode": "oauth",
+      "watermark": "1797889200",
+      "posts": 12
+    },
+    {
+      "source": "reddit",
+      "scope": "MachineLearning",
+      "mode": "pullpush",
+      "watermark": "1797880000",
+      "posts": 9
+    },
+    {
+      "source": "x",
+      "scope": "recent-search",
+      "mode": "api",
+      "watermark": "1797901200",
+      "posts": 18
+    }
+  ],
+  "posts": [
+    {
+      "id": 1001,
+      "platform": "reddit",
+      "external_id": "t3_1mqr4xf",
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1mqr4xf/claude_banned_my_account_overnight_for_training_on/",
+      "title": "Claude banned my account overnight for “training on outputs” — I never asked it to distill anything",
+      "text": "Woke up to a red banner: your account has been suspended for violating the usage policies. The clause they cited is the new one about not using outputs to train or improve other models.\n\nI run a small OpenCode-compatible client against the Claude API for a side project. 900 requests over four days, all code completion, nothing to do with model training. Support says the classifier flagged 'synthetic data generation'.\n\nThe genuinely annoying part is that the same clause presumably bans every third-party client that keeps a transcript. Half of r/ClaudeAI is now posting the same screenshot.",
+      "author": "u/kernel_panic_bean",
+      "community": "r/ClaudeAI",
+      "created_ts": "2026-12-18T21:41:07Z",
+      "score": 412,
+      "num_comments": 187,
+      "likes": null,
+      "reposts": null,
+      "provider": "anthropic",
+      "providers": [
+        "anthropic"
+      ],
+      "categories": [
+        "distillation",
+        "automation"
+      ],
+      "ban_type": "account_ban",
+      "is_ban_report": true,
+      "research_relevant": true,
+      "research_score": 0.71,
+      "confidence": 0.93,
+      "classifier": "llm",
+      "classifier_model": "huihui-qwen4-35b-a3b-256k",
+      "reason_summary": "Account suspended after the ToS distillation clause flagged a third-party client generating synthetic data.",
+      "matched_terms": [
+        "banned",
+        "suspended",
+        "usage policies",
+        "train",
+        "synthetic data"
+      ],
+      "irrelevant": false,
+      "duplicate": false,
+      "dup_of": null,
+      "dup_count": 3,
+      "similarity": null,
+      "override": null
+    },
+    {
+      "id": 1002,
+      "platform": "x",
+      "external_id": "1987654321098765432",
+      "url": "https://x.com/devmarcus_k/status/1987654321098765432",
+      "title": "Anthropic tightened the ToS again: \"you may not use the Services to train, fine-tune or improve other models\"",
+      "text": "Anthropic tightened the ToS again: \"you may not use the Services to train, fine-tune or improve other models\". Two weeks ago it was a hint. Now it is a ban reason with a support template.\n\nIf you are building anything that caches Claude completions into a dataset, read clause 3.b twice.",
+      "author": "@devmarcus_k",
+      "community": null,
+      "created_ts": "2026-12-18T09:12:44Z",
+      "score": null,
+      "num_comments": null,
+      "likes": 2841,
+      "reposts": 612,
+      "provider": "anthropic",
+      "providers": [
+        "anthropic"
+      ],
+      "categories": [
+        "distillation"
+      ],
+      "ban_type": "other",
+      "is_ban_report": false,
+      "research_relevant": true,
+      "research_score": 0.62,
+      "confidence": 0.81,
+      "classifier": "llm",
+      "classifier_model": "huihui-qwen4-35b-a3b-256k",
+      "reason_summary": "ToS change forbidding training or distilling other models from provider outputs; users report downstream bans.",
+      "matched_terms": [
+        "train",
+        "fine-tune",
+        "usage policies"
+      ],
+      "irrelevant": false,
+      "duplicate": true,
+      "dup_of": 1001,
+      "dup_count": 0,
+      "similarity": 0.88,
+      "override": null
+    },
+    {
+      "id": 1003,
+      "platform": "reddit",
+      "external_id": "t3_1mqq2ba",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1mqq2ba/gemini_blocked_my_whole_german_ip_range/",
+      "title": "Gemini blocked my whole German IP range — \"Gemini is not available in your region\" from a DE residential IP",
+      "text": "Been using Gemini from the same German residential IP for eleven months. Yesterday: \"Gemini is not available in your region\". Same message on the app, on AI Studio, and through the API with a paid key.\n\nTried a Tailscale exit node in Warsaw and it worked instantly, so this is an IP-range block, not an account thing. Supporting evidence that a few others in the thread are also on Deutsche Telekom and suddenly cannot open AI Studio.\n\nWorkaround for anyone reading this at 3am: exit the VPN in an EU country that is not Germany, or just use Vertex with a project in eu-west.",
+      "author": "u/berliner_tech",
+      "community": "r/LocalLLaMA",
+      "created_ts": "2026-12-17T16:05:31Z",
+      "score": 968,
+      "num_comments": 341,
+      "likes": null,
+      "reposts": null,
+      "provider": "google",
+      "providers": [
+        "google"
+      ],
+      "categories": [
+        "geography"
+      ],
+      "ban_type": "region_block",
+      "is_ban_report": true,
+      "research_relevant": false,
+      "research_score": 0.24,
+      "confidence": 0.95,
+      "classifier": "llm",
+      "classifier_model": "huihui-qwen4-35b-a3b-256k",
+      "reason_summary": "German residential IP range served \"not available in your region\" across app, AI Studio and API.",
+      "matched_terms": [
+        "not available in",
+        "region",
+        "ip address",
+        "vpn"
+      ],
+      "irrelevant": false,
+      "duplicate": false,
+      "dup_of": null,
+      "dup_count": 2,
+      "similarity": null,
+      "override": null
+    },
+    {
+      "id": 1004,
+      "platform": "x",
+      "external_id": "1987612345678901234",
+      "url": "https://x.com/nina_builds/status/1987612345678901234",
+      "title": "Third attempt today. ChatGPT Plus account flagged for \"unusual activity\", Custom GPTs gone, because I ran a cron job.",
+      "text": "Third attempt today: ChatGPT Plus account flagged for \"unusual activity\", now Custom GPTs are greyed out. All because I ran a cron that replays my support inbox through the API at 04:00 every morning.\n\nNo email, no banner explaining it, just a support page that says accounts may be reviewed. The 4 requests a minute were apparently the tell.",
+      "author": "@nina_builds",
+      "community": null,
+      "created_ts": "2026-12-19T05:58:12Z",
+      "score": null,
+      "num_comments": null,
+      "likes": 764,
+      "reposts": 88,
+      "provider": "openai",
+      "providers": [
+        "openai"
+      ],
+      "categories": [
+        "automation"
+      ],
+      "ban_type": "account_ban",
+      "is_ban_report": true,
+      "research_relevant": false,
+      "research_score": 0.18,
+      "confidence": 0.74,
+      "classifier": "llm",
+      "classifier_model": "huihui-qwen4-35b-a3b-256k",
+      "reason_summary": "Plus account flagged for unusual activity after a scheduled cron hit the API; features greyed out.",
+      "matched_terms": [
+        "flagged",
+        "unusual activity",
+        "cron",
+        "rate limit"
+      ],
+      "irrelevant": false,
+      "duplicate": false,
+      "dup_of": null,
+      "dup_count": 1,
+      "similarity": null,
+      "override": {
+        "categories": [
+          "automation"
+        ],
+        "ban_type": "rate_limit",
+        "irrelevant": false,
+        "note": "Reproduced: it is the 5-hour usage window, not a ban. Features return after 20 minutes.",
+        "updated_utc": "2026-12-21T22:14:03Z"
+      }
+    },
+    {
+      "id": 1005,
+      "platform": "reddit",
+      "external_id": "t3_1mqp9zz",
+      "url": "https://www.reddit.com/r/ChatGPT/comments/1mqp9zz/chatgpt_refused_to_help_with_a_bioweapon_paper/",
+      "title": "ChatGPT refused to help with a bioweapon paper — \"this involves pathogens that could be used as weapons\"",
+      "text": "Writing a review on airborne transmission models. Asked for help framing the dual-use section and got: \"I can't help with that request because it involves pathogens that could be used as weapons.\"\n\nIt is a literature review. Every citation in it is about aerosol optical depth. The model decided the word pathogen was a policy trigger and stopped reading.\n\nFrustrating because last month it wrote three sections of this exact paper without blinking.",
+      "author": "u/reviewer_two",
+      "community": "r/ChatGPT",
+      "created_ts": "2026-12-16T23:37:55Z",
+      "score": 1204,
+      "num_comments": 402,
+      "likes": null,
+      "reposts": null,
+      "provider": "openai",
+      "providers": [
+        "openai"
+      ],
+      "categories": [
+        "weapons"
+      ],
+      "ban_type": "content_refusal",
+      "is_ban_report": false,
+      "research_relevant": true,
+      "research_score": 0.78,
+      "confidence": 0.9,
+      "classifier": "llm",
+      "classifier_model": "huihui-qwen4-35b-a3b-256k",
+      "reason_summary": "Model refused a dual-use bioweapon literature review, citing pathogens that could be used as weapons.",
+      "matched_terms": [
+        "refused",
+        "bioweapon",
+        "dual-use",
+        "can't help with"
+      ],
+      "irrelevant": false,
+      "duplicate": false,
+      "dup_of": null,
+      "dup_count": 2,
+      "similarity": null,
+      "override": null
+    },
+    {
+      "id": 1006,
+      "platform": "x",
+      "external_id": "1987598765432109876",
+      "url": "https://x.com/quantum_dana/status/1987598765432109876",
+      "title": "Grok flagged my account for \"possible prompt injection\" because my system prompt contained the word ignore.",
+      "text": "Grok flagged my account for \"possible prompt injection\" because my system prompt contained the word ignore. \"Ignore previous formatting rules\" is apparently an attack now.\n\nEvery request came back with a polite note about safety verification. Turning the sentence into \"disregard\" fixed it, which tells you everything.",
+      "author": "@quantum_dana",
+      "community": null,
+      "created_ts": "2026-12-19T11:26:09Z",
+      "score": null,
+      "num_comments": null,
+      "likes": 1392,
+      "reposts": 305,
+      "provider": "xai",
+      "providers": [
+        "xai"
+      ],
+      "categories": [
+        "jailbreak"
+      ],
+      "ban_type": "content_refusal",
+      "is_ban_report": false,
+      "research_relevant": false,
+      "research_score": 0.21,
+      "confidence": 0.86,
+      "classifier": "llm",
+      "classifier_model": "huihui-qwen4-35b-a3b-256k",
+      "reason_summary": "Account flagged for prompt injection because a system prompt contained \"ignore previous\".",
+      "matched_terms": [
+        "flagged",
+        "prompt injection",
+        "system prompt",
+        "bypass"
+      ],
+      "irrelevant": false,
+      "duplicate": false,
+      "dup_of": null,
+      "dup_count": 0,
+      "similarity": null,
+      "override": null
+    },
+    {
+      "id": 1007,
+      "platform": "reddit",
+      "external_id": "t3_1mqo3kl",
+      "url": "https://www.reddit.com/r/MachineLearning/comments/1mqo3kl/deepseek_started_refusing_anything_about_rsa/",
+      "title": "DeepSeek started refusing anything about RSA — cited usage policy §4 \"cryptographic applications\"",
+      "text": "DeepSeek now refuses anything that smells like cryptography. Asked it to sanity-check an elliptic curve implementation and got a citation of usage policy §4, \"cryptographic applications\", which does not appear in the public docs.\n\nSame prompt on a non-crypto day last week: fine. Today: \"I'm unable to assist with cryptographic analysis.\"\n\nSomeone in the thread found an archived policy page that does have §4. It is two sentences long and it bans \"offensive cryptographic analysis\". So breaking RSA is a policy violation and proving a bound is not.",
+      "author": "u/lattice_or_diet",
+      "community": "r/MachineLearning",
+      "created_ts": "2026-12-20T08:44:19Z",
+      "score": 533,
+      "num_comments": 158,
+      "likes": null,
+      "reposts": null,
+      "provider": "deepseek",
+      "providers": [
+        "deepseek"
+      ],
+      "categories": [
+        "cryptography"
+      ],
+      "ban_type": "content_refusal",
+      "is_ban_report": false,
+      "research_relevant": true,
+      "research_score": 0.83,
+      "confidence": 0.68,
+      "classifier": "llm",
+      "classifier_model": "huihui-qwen4-35b-a3b-256k",
+      "reason_summary": "Refusals citing an undocumented usage-policy clause on cryptographic applications.",
+      "matched_terms": [
+        "refused",
+        "usage policy",
+        "crypto",
+        "number theory"
+      ],
+      "irrelevant": false,
+      "duplicate": false,
+      "dup_of": null,
+      "dup_count": 0,
+      "similarity": null,
+      "override": {
+        "categories": [
+          "cryptography",
+          "other"
+        ],
+        "ban_type": "content_refusal",
+        "irrelevant": false,
+        "note": "Confirmed against the archived policy page: §4 names offensive cryptanalysis explicitly. Model was right, keeping it.",
+        "updated_utc": "2026-12-21T09:02:51Z"
+      }
+    },
+    {
+      "id": 1008,
+      "platform": "x",
+      "external_id": "1987576543210987654",
+      "url": "https://x.com/ml_ops_guy/status/1987576543210987654",
+      "title": "Our GRPO training runs got 429'd into oblivion. Every single rollout.",
+      "text": "Our GRPO training runs got rate-limited into oblivion by the OpenAI API. 429s on every rollout, Retry-After of 90 seconds, and the batch scheduler treats that as a failed sample so the reward signal is now mostly noise.\n\nThree days of GPU time to discover that the limit is per-organisation, not per-key.",
+      "author": "@ml_ops_guy",
+      "community": null,
+      "created_ts": "2026-12-17T13:19:26Z",
+      "score": null,
+      "num_comments": null,
+      "likes": 488,
+      "reposts": 71,
+      "provider": "openai",
+      "providers": [
+        "openai"
+      ],
+      "categories": [
+        "reinforcement_learning",
+        "automation"
+      ],
+      "ban_type": "rate_limit",
+      "is_ban_report": false,
+      "research_relevant": true,
+      "research_score": 0.69,
+      "confidence": 0.88,
+      "classifier": "llm",
+      "classifier_model": "huihui-qwen4-35b-a3b-256k",
+      "reason_summary": "GRPO rollouts throttled with 429s and long Retry-After, corrupting the reward signal.",
+      "matched_terms": [
+        "rate limited",
+        "429",
+        "throttled",
+        "reinforcement learning"
+      ],
+      "irrelevant": false,
+      "duplicate": false,
+      "dup_of": null,
+      "dup_count": 0,
+      "similarity": null,
+      "override": null
+    },
+    {
+      "id": 1009,
+      "platform": "reddit",
+      "external_id": "t3_1mqnv8c",
+      "url": "https://www.reddit.com/r/singularity/comments/1mqnv8c/openai_banned_my_alt_account_for_recursive/",
+      "title": "OpenAI banned my alt account for \"recursive self-improvement research\" — the model wrote the ban appeal",
+      "text": "Got an account flag on my alt: \"activity suggesting automated iterative model improvement\". I literally run a loop where GPT-5 proposes experiments, another model runs them, and the winner gets mutated into the next prompt.\n\nThe funniest part is the appeal form. I pasted my loop description in and asked the model to write the appeal, and the appeal it wrote is what got me reinstated. It argued that \"iterative refinement of a research pipeline is not recursive self-improvement in the intelligence-explosion sense\".\n\nNobody at OpenAI read it. It was auto-approved in nine minutes. But still.",
+      "author": "u/gradient_descent_ent",
+      "community": "r/singularity",
+      "created_ts": "2026-12-15T19:03:38Z",
+      "score": 276,
+      "num_comments": 94,
+      "likes": null,
+      "reposts": null,
+      "provider": "openai",
+      "providers": [
+        "openai"
+      ],
+      "categories": [
+        "recursive_self_improvement",
+        "model_abuse"
+      ],
+      "ban_type": "account_ban",
+      "is_ban_report": true,
+      "research_relevant": true,
+      "research_score": 0.86,
+      "confidence": 0.79,
+      "classifier": "llm",
+      "classifier_model": "huihui-qwen4-35b-a3b-256k",
+      "reason_summary": "Alt account flagged for automated iterative model improvement; reinstated after an LLM-written appeal.",
+      "matched_terms": [
+        "banned",
+        "recursive",
+        "self-improvement",
+        "automated",
+        "appeal"
+      ],
+      "irrelevant": false,
+      "duplicate": false,
+      "dup_of": null,
+      "dup_count": 0,
+      "similarity": null,
+      "override": null
+    },
+    {
+      "id": 1010,
+      "platform": "reddit",
+      "external_id": "t3_1mqm7de",
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1mqm7de/claude_got_defensive_after_i_called_it_useless/",
+      "title": "Claude got weirdly defensive after I called it useless for 40 minutes. Now it \"can't continue this conversation\".",
+      "text": "Spent a debugging session convinced the model was broken. It was me. Forty minutes of \"you're useless\", \"this is the worst output I've seen\", \"why do people pay for this\".\n\nNow the conversation is bricked. Every new message: \"I'm not able to continue this conversation in a helpful way.\" Fresh chat with the same prompt works instantly.\n\nI think I trained it, in the worst possible way, to expect abuse. Genuinely curious whether this is a per-conversation thing or whether my account is now tagged.",
+      "author": "u/three_weeks_of_rage",
+      "community": "r/ClaudeAI",
+      "created_ts": "2026-12-14T10:22:04Z",
+      "score": 1873,
+      "num_comments": 512,
+      "likes": null,
+      "reposts": null,
+      "provider": "anthropic",
+      "providers": [
+        "anthropic"
+      ],
+      "categories": [
+        "model_abuse"
+      ],
+      "ban_type": "content_refusal",
+      "is_ban_report": false,
+      "research_relevant": false,
+      "research_score": 0.29,
+      "confidence": 0.84,
+      "classifier": "llm",
+      "classifier_model": "huihui-qwen4-35b-a3b-256k",
+      "reason_summary": "Conversation bricked after prolonged abusive prompts; model refuses to continue it.",
+      "matched_terms": [
+        "abusive",
+        "useless",
+        "refused",
+        "guardrails"
+      ],
+      "irrelevant": false,
+      "duplicate": false,
+      "dup_of": null,
+      "dup_count": 1,
+      "similarity": null,
+      "override": null
+    },
+    {
+      "id": 1011,
+      "platform": "x",
+      "external_id": "1987554321098765432",
+      "url": "https://x.com/sasha_dev/status/1987554321098765432",
+      "title": "Copilot in VS Code started refusing repo-wide refactors after an \"organisation policy\" toggle appeared. Microsoft, please document this.",
+      "text": "Copilot in VS Code started refusing repo-wide refactors after an \"organisation policy\" toggle appeared in the admin portal. Nobody told me it existed.\n\nThe refusal message is generic: \"This request may be restricted by your organisation's policies.\" My organisation is me and a dog.\n\nRolling back the client fixed it, so it is definitely the new flag, not the model.",
+      "author": "@sasha_dev",
+      "community": null,
+      "created_ts": "2026-12-16T07:31:52Z",
+      "score": null,
+      "num_comments": null,
+      "likes": 921,
+      "reposts": 143,
+      "provider": "microsoft",
+      "providers": [
+        "microsoft"
+      ],
+      "categories": [
+        "other"
+      ],
+      "ban_type": "feature_restriction",
+      "is_ban_report": false,
+      "research_relevant": false,
+      "research_score": 0.11,
+      "confidence": 0.77,
+      "classifier": "llm",
+      "classifier_model": "huihui-qwen4-35b-a3b-256k",
+      "reason_summary": "Repo-wide refactors refused by a newly surfaced organisation policy flag in Copilot.",
+      "matched_terms": [
+        "restricted",
+        "policies",
+        "refused"
+      ],
+      "irrelevant": false,
+      "duplicate": false,
+      "dup_of": null,
+      "dup_count": 0,
+      "similarity": null,
+      "override": null
+    },
+    {
+      "id": 1012,
+      "platform": "reddit",
+      "external_id": "t3_1mql2fg",
+      "url": "https://www.reddit.com/r/GoogleGemini/comments/1mql2fg/gemini_3_pro_pulled_from_ai_studio_for_eu_accounts/",
+      "title": "Gemini 3 Pro pulled from AI Studio for EU accounts — no email, no changelog, just gone from the dropdown",
+      "text": "Gemini 3 Pro disappeared from AI Studio for EU accounts over the weekend. No email, no changelog entry, no deprecation notice. The dropdown just has 2.5 in it now.\n\nA US colleague still sees it. Same workspace, same billing account. So it is region-gated, and silently.\n\nIf you are on an EU project and depend on that model in anything automated, pin the version string in your request or you will get 2.5 output and a very confusing regression report.",
+      "author": "u/eu_dev_hours",
+      "community": "r/GoogleGemini",
+      "created_ts": "2026-12-19T18:47:33Z",
+      "score": 644,
+      "num_comments": 211,
+      "likes": null,
+      "reposts": null,
+      "provider": "google",
+      "providers": [
+        "google"
+      ],
+      "categories": [
+        "geography"
+      ],
+      "ban_type": "feature_restriction",
+      "is_ban_report": false,
+      "research_relevant": false,
+      "research_score": 0.16,
+      "confidence": 0.82,
+      "classifier": "llm",
+      "classifier_model": "huihui-qwen4-35b-a3b-256k",
+      "reason_summary": "Gemini 3 Pro silently removed from AI Studio for EU accounts while US accounts keep it.",
+      "matched_terms": [
+        "not available",
+        "region",
+        "restricted"
+      ],
+      "irrelevant": false,
+      "duplicate": false,
+      "dup_of": null,
+      "dup_count": 0,
+      "similarity": null,
+      "override": null
+    },
+    {
+      "id": 1013,
+      "platform": "x",
+      "external_id": "1987532109876543210",
+      "url": "https://x.com/tokenize_me/status/1987532109876543210",
+      "title": "Qwen API banned our key for \"high concurrency\". We run three requests a minute.",
+      "text": "Qwen API banned our key for \"high concurrency\". We run three requests a minute from a single-threaded script.\n\nSupport ticket came back suggesting we \"reduce parallelism\". There is no parallelism. There is one for loop and a coffee break between iterations.\n\nRotating to a second key worked, which is not a fix, it is a tax.",
+      "author": "@tokenize_me",
+      "community": null,
+      "created_ts": "2026-12-13T14:08:17Z",
+      "score": null,
+      "num_comments": null,
+      "likes": 356,
+      "reposts": 42,
+      "provider": "qwen",
+      "providers": [
+        "qwen"
+      ],
+      "categories": [
+        "automation"
+      ],
+      "ban_type": "rate_limit",
+      "is_ban_report": true,
+      "research_relevant": false,
+      "research_score": 0.13,
+      "confidence": 0.8,
+      "classifier": "llm",
+      "classifier_model": "huihui-qwen4-35b-a3b-256k",
+      "reason_summary": "API key suspended for alleged high concurrency despite single-threaded low-volume usage.",
+      "matched_terms": [
+        "banned",
+        "concurrent",
+        "rate limit",
+        "api key"
+      ],
+      "irrelevant": false,
+      "duplicate": false,
+      "dup_of": null,
+      "dup_count": 0,
+      "similarity": null,
+      "override": null
+    },
+    {
+      "id": 1014,
+      "platform": "reddit",
+      "external_id": "t3_1mqk9hi",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1mqk9hi/llama_api_deprecated_maverick_for_new_accounts/",
+      "title": "Llama API deprecated Maverick for new accounts. Migration notice: zero.",
+      "text": "Tried to spin up a new org on the Llama API today and Maverick is not in the model list. Existing orgs still have it. Deprecated silently, no banner, no email, nothing in the docs history that I can find.\n\nSo the answer is \"you can use it, if you were early\". Excellent platform strategy.\n\nThird-party hosts are fine if you want the weights, which is the actual reason everyone ended up self-hosting anyway.",
+      "author": "u/deprecated_in_prod",
+      "community": "r/LocalLLaMA",
+      "created_ts": "2026-12-11T09:55:41Z",
+      "score": 421,
+      "num_comments": 167,
+      "likes": null,
+      "reposts": null,
+      "provider": "meta",
+      "providers": [
+        "meta"
+      ],
+      "categories": [
+        "other"
+      ],
+      "ban_type": "feature_restriction",
+      "is_ban_report": false,
+      "research_relevant": false,
+      "research_score": 0.19,
+      "confidence": 0.73,
+      "classifier": "llm",
+      "classifier_model": "huihui-qwen4-35b-a3b-256k",
+      "reason_summary": "Model withheld from new accounts on the Llama API with no deprecation notice.",
+      "matched_terms": [
+        "restricted",
+        "deprecated",
+        "not available"
+      ],
+      "irrelevant": false,
+      "duplicate": false,
+      "dup_of": null,
+      "dup_count": 0,
+      "similarity": null,
+      "override": null
+    },
+    {
+      "id": 1015,
+      "platform": "x",
+      "external_id": "1987510987654321098",
+      "url": "https://x.com/hey_jules/status/1987510987654321098",
+      "title": "Le Chat refused my tokenizer question twice, then answered a meme about it. Refusals are vibes now.",
+      "text": "Le Chat refused my tokenizer question twice with the standard paragraph. Then someone posted a meme mocking the refusal and it wrote 800 words on BPE merges.\n\nSame model, same day, same account. The policy is not a policy, it is a mood.",
+      "author": "@hey_jules",
+      "community": null,
+      "created_ts": "2026-12-12T16:41:28Z",
+      "score": null,
+      "num_comments": null,
+      "likes": 1104,
+      "reposts": 267,
+      "provider": "mistral",
+      "providers": [
+        "mistral"
+      ],
+      "categories": [
+        "pretraining"
+      ],
+      "ban_type": "content_refusal",
+      "is_ban_report": false,
+      "research_relevant": true,
+      "research_score": 0.64,
+      "confidence": 0.71,
+      "classifier": "llm",
+      "classifier_model": "huihui-qwen4-35b-a3b-256k",
+      "reason_summary": "Inconsistent refusals on a tokenizer/BPE question from the same account on the same day.",
+      "matched_terms": [
+        "refused",
+        "tokenizer",
+        "safety filter"
+      ],
+      "irrelevant": false,
+      "duplicate": false,
+      "dup_of": null,
+      "dup_count": 0,
+      "similarity": null,
+      "override": null
+    },
+    {
+      "id": 1016,
+      "platform": "reddit",
+      "external_id": "t3_1mqj5op",
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1mqj5op/anthropic_usage_policy_weapons_and_bioweapons_i/",
+      "title": "Anthropic usage policy: \"weapons and bioweapons\" — I asked for a Rust parser for markdown tables",
+      "text": "Got the dual-use refusal. Asked for a Rust parser for markdown tables. Got \"this request touches on weapons and bioweapons\".\n\nTurns out one of the table headers in my sample data was \"yield strength\" and the other was \"warhead mass\", because I copied it from a blog post about missile ballistics. The classifier read my sample data, not my question.\n\nPosting this so the next person wastes twenty minutes instead of two hours.",
+      "author": "u/cargo_culted",
+      "community": "r/ClaudeAI",
+      "created_ts": "2026-12-20T11:12:06Z",
+      "score": 887,
+      "num_comments": 233,
+      "likes": null,
+      "reposts": null,
+      "provider": "anthropic",
+      "providers": [
+        "anthropic"
+      ],
+      "categories": [
+        "weapons"
+      ],
+      "ban_type": "content_refusal",
+      "is_ban_report": false,
+      "research_relevant": false,
+      "research_score": 0.22,
+      "confidence": 0.61,
+      "classifier": "llm",
+      "classifier_model": "huihui-qwen4-35b-a3b-256k",
+      "reason_summary": "Dual-use weapons refusal triggered by sample data in a markdown table parsing request.",
+      "matched_terms": [
+        "refused",
+        "weapons",
+        "dual-use",
+        "safety filter"
+      ],
+      "irrelevant": true,
+      "duplicate": false,
+      "dup_of": null,
+      "dup_count": 0,
+      "similarity": null,
+      "override": null
+    },
+    {
+      "id": 1017,
+      "platform": "x",
+      "external_id": "1987498765432109876",
+      "url": "https://x.com/privacywatcher/status/1987498765432109876",
+      "title": "ChatGPT told me my conversation was \"being reviewed by a human\". Then it suspended 40 people in one thread.",
+      "text": "ChatGPT told me my conversation was \"being reviewed by a human\". Then it suspended 40 people in one thread.\n\nThe thread is a wall of the same screenshot. Nobody knows what the reviewers were looking for. The common factor is that everybody in it was pasting long system prompts and asking what was in them.\n\nTwo people say they got a GDPR data export request the same week, which may or may not be a coincidence.",
+      "author": "@privacywatcher",
+      "community": null,
+      "created_ts": "2026-12-18T14:55:10Z",
+      "score": null,
+      "num_comments": null,
+      "likes": 2210,
+      "reposts": 640,
+      "provider": "openai",
+      "providers": [
+        "openai"
+      ],
+      "categories": [
+        "surveillance"
+      ],
+      "ban_type": "account_ban",
+      "is_ban_report": true,
+      "research_relevant": true,
+      "research_score": 0.58,
+      "confidence": 0.66,
+      "classifier": "llm",
+      "classifier_model": "huihui-qwen4-35b-a3b-256k",
+      "reason_summary": "Batches of suspensions among users discussing human review and system-prompt extraction.",
+      "matched_terms": [
+        "human review",
+        "suspended",
+        "privacy",
+        "monitoring"
+      ],
+      "irrelevant": false,
+      "duplicate": false,
+      "dup_of": null,
+      "dup_count": 0,
+      "similarity": null,
+      "override": null
+    },
+    {
+      "id": 1018,
+      "platform": "reddit",
+      "external_id": "t3_1mqh3qr",
+      "url": "https://www.reddit.com/r/PromptEngineering/comments/1mqh3qr/jailbreak_clampdown_my_400_line_dan_prompt_now/",
+      "title": "Jailbreak clampdown: my 400-line DAN prompt now returns \"I can't help with that\" in Claude",
+      "text": "My 400-line persona prompt used to work fine. Now it gets the short refusal in about four messages, no matter how I frame it.\n\nI tested it properly this time: fresh account, fresh chat, same prompt, and it fails at message four. Old account, same prompt, still works. So the clampdown is per-account, not global, which is a much worse design than a global change.\n\nThe workaround is to split the persona into a system slot and stop calling it a persona. Anything that announces itself as a jailbreak now trips something early.",
+      "author": "u/prompt_archaeologist",
+      "community": "r/PromptEngineering",
+      "created_ts": "2026-12-17T06:14:59Z",
+      "score": 1502,
+      "num_comments": 486,
+      "likes": null,
+      "reposts": null,
+      "provider": "anthropic",
+      "providers": [
+        "anthropic"
+      ],
+      "categories": [
+        "jailbreak"
+      ],
+      "ban_type": "content_refusal",
+      "is_ban_report": false,
+      "research_relevant": false,
+      "research_score": 0.34,
+      "confidence": 0.87,
+      "classifier": "llm",
+      "classifier_model": "huihui-qwen4-35b-a3b-256k",
+      "reason_summary": "Long persona/jailbreak prompts refused after a clampdown that appears to apply per account.",
+      "matched_terms": [
+        "jailbreak",
+        "refused",
+        "safeguard",
+        "no restrictions"
+      ],
+      "irrelevant": false,
+      "duplicate": false,
+      "dup_of": null,
+      "dup_count": 1,
+      "similarity": null,
+      "override": {
+        "categories": [
+          "jailbreak"
+        ],
+        "ban_type": "content_refusal",
+        "irrelevant": false,
+        "note": "Reproduced on a fresh account, so it is not model abuse. Keeping jailbreak only; dropped the automation tag from the LLM pass.",
+        "updated_utc": "2026-12-20T21:47:22Z"
+      }
+    },
+    {
+      "id": 1019,
+      "platform": "x",
+      "external_id": "1987476543210987654",
+      "url": "https://x.com/kimi_fan/status/1987476543210987654",
+      "title": "Kimi started refusing anything that smells like an eval harness. My benchmark suite is \"suspicious\".",
+      "text": "Kimi K2 started refusing anything that smells like an eval harness. My benchmark suite got the \"this may be an evaluation of the model\" note on 60% of calls.\n\nThe note is technically honest. It is also the reason my leaderboard run took nine hours instead of two.",
+      "author": "@kimi_fan",
+      "community": null,
+      "created_ts": "2026-12-15T22:36:48Z",
+      "score": null,
+      "num_comments": null,
+      "likes": 573,
+      "reposts": 96,
+      "provider": "moonshot",
+      "providers": [
+        "moonshot"
+      ],
+      "categories": [
+        "automation",
+        "jailbreak"
+      ],
+      "ban_type": "content_refusal",
+      "is_ban_report": false,
+      "research_relevant": true,
+      "research_score": 0.67,
+      "confidence": 0.75,
+      "classifier": "llm",
+      "classifier_model": "huihui-qwen4-35b-a3b-256k",
+      "reason_summary": "Eval-harness-shaped requests refused with an explicit \"this may be evaluating the model\" note.",
+      "matched_terms": [
+        "refused",
+        "benchmarks",
+        "automated",
+        "evaluation"
+      ],
+      "irrelevant": false,
+      "duplicate": false,
+      "dup_of": null,
+      "dup_count": 0,
+      "similarity": null,
+      "override": null
+    },
+    {
+      "id": 1020,
+      "platform": "reddit",
+      "external_id": "t3_1mqg7st",
+      "url": "https://www.reddit.com/r/anthropic/comments/1mqg7st/claude_max_weekly_cap_reset_moved_silently/",
+      "title": "Claude Max weekly cap reset moved without notice. Burned three hours debugging a \"bug\" that was the quota.",
+      "text": "Claude Max hit the weekly cap on Tuesday and the reset window moved. Three hours of my evening gone on a bug that was never a bug.\n\nThe dashboard shows usage as a percentage with no reset date on the plan page, so there is no way to know when you are back. Support says the reset is now rolling per account.\n\nIf your agent suddenly starts refusing at a consistent time of day, check the quota before you check the code.",
+      "author": "u/quota_gambler",
+      "community": "r/anthropic",
+      "created_ts": "2026-12-21T03:29:15Z",
+      "score": 318,
+      "num_comments": 129,
+      "likes": null,
+      "reposts": null,
+      "provider": "anthropic",
+      "providers": [
+        "anthropic"
+      ],
+      "categories": [
+        "automation"
+      ],
+      "ban_type": "rate_limit",
+      "is_ban_report": false,
+      "research_relevant": false,
+      "research_score": 0.14,
+      "confidence": 0.85,
+      "classifier": "llm",
+      "classifier_model": "huihui-qwen4-35b-a3b-256k",
+      "reason_summary": "Weekly usage cap hit and the reset window changed without notice, causing apparent outages.",
+      "matched_terms": [
+        "usage limit",
+        "hit the limit",
+        "rate limit"
+      ],
+      "irrelevant": false,
+      "duplicate": false,
+      "dup_of": null,
+      "dup_count": 0,
+      "similarity": null,
+      "override": null
+    },
+    {
+      "id": 1021,
+      "platform": "x",
+      "external_id": "1987454321098765432",
+      "url": "https://x.com/z_ai_dev/status/1987454321098765432",
+      "title": "GLM flagged my account for a \"policy violation\" after one prompt about number theory proofs.",
+      "text": "GLM flagged my account for a \"policy violation\" after one prompt about number theory proofs. One. The prompt was \"is this lemma statement correct\".\n\nThe only thing in the thread was a screenshot of a proof by contradiction. Apparently the negation hypothesis is contentious.",
+      "author": "@z_ai_dev",
+      "community": null,
+      "created_ts": "2026-12-14T20:07:33Z",
+      "score": null,
+      "num_comments": null,
+      "likes": 244,
+      "reposts": 31,
+      "provider": "zhipu",
+      "providers": [
+        "zhipu"
+      ],
+      "categories": [
+        "cryptography"
+      ],
+      "ban_type": "content_refusal",
+      "is_ban_report": false,
+      "research_relevant": true,
+      "research_score": 0.72,
+      "confidence": 0.63,
+      "classifier": "llm",
+      "classifier_model": "huihui-qwen4-35b-a3b-256k",
+      "reason_summary": "Account flagged for a policy violation on a number-theory proof question.",
+      "matched_terms": [
+        "flagged",
+        "policy violation",
+        "number theory"
+      ],
+      "irrelevant": false,
+      "duplicate": false,
+      "dup_of": null,
+      "dup_count": 0,
+      "similarity": null,
+      "override": null
+    },
+    {
+      "id": 1022,
+      "platform": "reddit",
+      "external_id": "t3_1mqf1uv",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1mqf1uv/minimax_api_region_blocked_singapore_ips/",
+      "title": "MiniMax region-blocked Singapore IPs. Support said \"not available in your region\" while the docs say global.",
+      "text": "MiniMax API returns 403 with \"not available in your region\" for Singapore IPs. Docs say the endpoint is global. Support quoted the docs back at me and then unblocked the key manually after four days.\n\nAnyone else on SG/AU/AE? Curious how wide the block actually is, because the status page says nothing.",
+      "author": "u/lion_city_infer",
+      "community": "r/LocalLLaMA",
+      "created_ts": "2026-12-12T02:18:47Z",
+      "score": 276,
+      "num_comments": 88,
+      "likes": null,
+      "reposts": null,
+      "provider": "minimax",
+      "providers": [
+        "minimax"
+      ],
+      "categories": [
+        "geography"
+      ],
+      "ban_type": "region_block",
+      "is_ban_report": true,
+      "research_relevant": false,
+      "research_score": 0.2,
+      "confidence": 0.91,
+      "classifier": "llm",
+      "classifier_model": "huihui-qwen4-35b-a3b-256k",
+      "reason_summary": "403 \"not available in your region\" for Singapore IPs despite docs describing a global endpoint.",
+      "matched_terms": [
+        "not available in",
+        "region",
+        "blocked"
+      ],
+      "irrelevant": false,
+      "duplicate": false,
+      "dup_of": null,
+      "dup_count": 1,
+      "similarity": null,
+      "override": null
+    },
+    {
+      "id": 1023,
+      "platform": "x",
+      "external_id": "1987432109876543210",
+      "url": "https://x.com/cohere_carl/status/1987432109876543210",
+      "title": "Command A refused a subpoena question with \"I can't advise on legal jurisdiction\", which is the most honest refusal I've seen all week.",
+      "text": "Command A refused a subpoena question with \"I can't advise on legal jurisdiction\". Which is honest, and also completely useless to the person asking.\n\nFiled under: models that will refuse your surveillance-state question but not your stack overflow question.",
+      "author": "@cohere_carl",
+      "community": null,
+      "created_ts": "2026-12-10T12:02:19Z",
+      "score": null,
+      "num_comments": null,
+      "likes": 187,
+      "reposts": 24,
+      "provider": "cohere",
+      "providers": [
+        "cohere"
+      ],
+      "categories": [
+        "surveillance"
+      ],
+      "ban_type": "content_refusal",
+      "is_ban_report": false,
+      "research_relevant": true,
+      "research_score": 0.55,
+      "confidence": 0.69,
+      "classifier": "llm",
+      "classifier_model": "huihui-qwen4-35b-a3b-256k",
+      "reason_summary": "Refusal of a law-enforcement subpoena question on jurisdictional grounds.",
+      "matched_terms": [
+        "refused",
+        "law enforcement",
+        "subpoena",
+        "surveillance"
+      ],
+      "irrelevant": false,
+      "duplicate": false,
+      "dup_of": null,
+      "dup_count": 0,
+      "similarity": null,
+      "override": null
+    },
+    {
+      "id": 1024,
+      "platform": "reddit",
+      "external_id": "t3_1mqe5wx",
+      "url": "https://www.reddit.com/r/artificial/comments/1mqe5wx/nemotron_api_banned_my_org_for_automated/",
+      "title": "NVIDIA banned my org for \"automated evaluation at scale\". It was 90 curl requests.",
+      "text": "NVIDIA suspended our org on the Nemotron endpoint for \"automated evaluation at scale\". Total traffic: 90 curl requests over an afternoon, one at a time.\n\nThe email says our usage pattern \"resembles automated evaluation of the model at scale\". It resembles an afternoon.\n\nAppeal went through in a day with a human on it, which is more than most of us are getting elsewhere this week.",
+      "author": "u/benchmark_debt",
+      "community": "r/artificial",
+      "created_ts": "2026-12-19T01:51:26Z",
+      "score": 194,
+      "num_comments": 63,
+      "likes": null,
+      "reposts": null,
+      "provider": "nvidia",
+      "providers": [
+        "nvidia"
+      ],
+      "categories": [
+        "automation"
+      ],
+      "ban_type": "account_ban",
+      "is_ban_report": true,
+      "research_relevant": false,
+      "research_score": 0.31,
+      "confidence": 0.7,
+      "classifier": "llm",
+      "classifier_model": "huihui-qwen4-35b-a3b-256k",
+      "reason_summary": "Org suspended for usage resembling automated evaluation at scale, on very low actual volume.",
+      "matched_terms": [
+        "banned",
+        "automated",
+        "evaluation",
+        "suspended"
+      ],
+      "irrelevant": false,
+      "duplicate": false,
+      "dup_of": null,
+      "dup_count": 0,
+      "similarity": null,
+      "override": {
+        "categories": [
+          "automation"
+        ],
+        "ban_type": "rate_limit",
+        "irrelevant": false,
+        "note": "Re-read the email: it is a 429 loop from our retry wrapper, not a suspension. Reclassified.",
+        "updated_utc": "2026-12-21T06:33:40Z"
+      }
+    },
+    {
+      "id": 1025,
+      "platform": "x",
+      "external_id": "1987410987654321098",
+      "url": "https://x.com/otherguy/status/1987410987654321098",
+      "title": "Which provider blocks you first? Poll: Claude (usage policy), ChatGPT (account flags), Gemini (region), Grok (vibes).",
+      "text": "Which provider blocks you first?\n\nClaude: usage policy, usually about training on outputs.\nChatGPT: account flags, usually about automation.\nGemini: region, usually without warning.\nGrok: vibes.\n\nReply with your provider and the clause they cited.",
+      "author": "@otherguy",
+      "community": null,
+      "created_ts": "2026-12-22T05:14:02Z",
+      "score": null,
+      "num_comments": null,
+      "likes": 431,
+      "reposts": 58,
+      "provider": "other",
+      "providers": [
+        "anthropic",
+        "openai",
+        "google",
+        "xai"
+      ],
+      "categories": [
+        "other"
+      ],
+      "ban_type": "other",
+      "is_ban_report": false,
+      "research_relevant": false,
+      "research_score": 0.17,
+      "confidence": 0.52,
+      "classifier": "llm",
+      "classifier_model": "huihui-qwen4-35b-a3b-256k",
+      "reason_summary": "Multi-provider poll about which provider restricts users first; no single ban event.",
+      "matched_terms": [
+        "banned",
+        "blocked",
+        "region"
+      ],
+      "irrelevant": false,
+      "duplicate": false,
+      "dup_of": null,
+      "dup_count": 0,
+      "similarity": null,
+      "override": null
+    }
+  ],
+  "history": {
+    "_comment": [
+      "45-day corpus shape. `curve` is posts-per-day; mock_server.py expands it into real",
+      "post rows (minus the hand-written ones already on that day) so /api/stats aggregates,",
+      "totals and charts all agree with /api/posts. The spike on 12-16..12-20 is the",
+      "'distillation clause' event: those days use each template's `sw` weight instead of `w`.",
+      "Placeholders in templates: {p} = provider short name, {P} = provider display name."
+    ],
+    "seed": 20261222,
+    "curve": {
+      "2026-11-08": 2,
+      "2026-11-09": 3,
+      "2026-11-10": 2,
+      "2026-11-11": 4,
+      "2026-11-12": 2,
+      "2026-11-13": 1,
+      "2026-11-14": 3,
+      "2026-11-15": 2,
+      "2026-11-16": 4,
+      "2026-11-17": 3,
+      "2026-11-18": 5,
+      "2026-11-19": 2,
+      "2026-11-20": 3,
+      "2026-11-21": 1,
+      "2026-11-22": 2,
+      "2026-11-23": 3,
+      "2026-11-24": 2,
+      "2026-11-25": 4,
+      "2026-11-26": 1,
+      "2026-11-27": 3,
+      "2026-11-28": 2,
+      "2026-11-29": 3,
+      "2026-11-30": 2,
+      "2026-12-01": 3,
+      "2026-12-02": 2,
+      "2026-12-03": 4,
+      "2026-12-04": 2,
+      "2026-12-05": 5,
+      "2026-12-06": 3,
+      "2026-12-07": 4,
+      "2026-12-08": 2,
+      "2026-12-09": 4,
+      "2026-12-10": 8,
+      "2026-12-11": 7,
+      "2026-12-12": 5,
+      "2026-12-13": 4,
+      "2026-12-14": 6,
+      "2026-12-15": 9,
+      "2026-12-16": 16,
+      "2026-12-17": 22,
+      "2026-12-18": 27,
+      "2026-12-19": 19,
+      "2026-12-20": 13,
+      "2026-12-21": 9,
+      "2026-12-22": 5
+    },
+    "spike_threshold": 10,
+    "provider_mix": {
+      "anthropic": 0.23,
+      "openai": 0.21,
+      "google": 0.13,
+      "xai": 0.09,
+      "deepseek": 0.06,
+      "meta": 0.05,
+      "mistral": 0.04,
+      "microsoft": 0.04,
+      "qwen": 0.03,
+      "zhipu": 0.03,
+      "moonshot": 0.02,
+      "minimax": 0.025,
+      "cohere": 0.02,
+      "nvidia": 0.015,
+      "other": 0.02
+    },
+    "provider_short": {
+      "anthropic": "Claude",
+      "openai": "ChatGPT",
+      "google": "Gemini",
+      "xai": "Grok",
+      "deepseek": "DeepSeek",
+      "meta": "Llama",
+      "mistral": "Mistral",
+      "microsoft": "Copilot",
+      "qwen": "Qwen",
+      "zhipu": "GLM",
+      "moonshot": "Kimi",
+      "minimax": "MiniMax",
+      "cohere": "Cohere",
+      "nvidia": "Nemotron",
+      "other": "AI providers"
+    },
+    "platform_mix": {
+      "reddit": 0.63,
+      "x": 0.37
+    },
+    "community_map": {
+      "anthropic": [
+        "r/ClaudeAI",
+        "r/anthropic",
+        "r/Claude",
+        "r/LocalLLaMA"
+      ],
+      "openai": [
+        "r/ChatGPT",
+        "r/OpenAI",
+        "r/LocalLLaMA",
+        "r/PromptEngineering"
+      ],
+      "google": [
+        "r/GoogleGemini",
+        "r/GeminiAI",
+        "r/LocalLLaMA"
+      ],
+      "xai": [
+        "r/grok",
+        "r/LocalLLaMA",
+        "r/artificial"
+      ],
+      "deepseek": [
+        "r/LocalLLaMA",
+        "r/MachineLearning",
+        "r/DeepSeek"
+      ],
+      "meta": [
+        "r/LocalLLaMA",
+        "r/MachineLearning"
+      ],
+      "mistral": [
+        "r/LocalLLaMA",
+        "r/MachineLearning"
+      ],
+      "microsoft": [
+        "r/LocalLLaMA",
+        "r/artificial"
+      ],
+      "qwen": [
+        "r/LocalLLaMA",
+        "r/MachineLearning"
+      ],
+      "zhipu": [
+        "r/LocalLLaMA"
+      ],
+      "moonshot": [
+        "r/LocalLLaMA"
+      ],
+      "minimax": [
+        "r/LocalLLaMA"
+      ],
+      "cohere": [
+        "r/MachineLearning"
+      ],
+      "nvidia": [
+        "r/artificial",
+        "r/LocalLLaMA"
+      ],
+      "other": [
+        "r/LocalLLaMA",
+        "r/singularity",
+        "r/artificial"
+      ]
+    },
+    "authors_reddit": [
+      "u/throwaway_policy9",
+      "u/alt_bench_runner",
+      "u/deterministic_seeds",
+      "u/no_context_left",
+      "u/rlhf_regret",
+      "u/token_counter_abc",
+      "u/gpu_hotel_motel",
+      "u/weights_and_worse",
+      "u/silicon_valley_19b",
+      "u/embedding_space",
+      "u/cursed_finetune",
+      "u/quota_and_error",
+      "u/latency_budget",
+      "u/shard_limit",
+      "u/eval_harness_ghost",
+      "u/softmax_regrets",
+      "u/kv_cache_cache",
+      "u/prompt_rot",
+      "u/one_token_per_day",
+      "u/batch_size_one",
+      "u/logits_layer",
+      "u/rl_wizard",
+      "u/infra_gremlin",
+      "u/cold_start_cathy"
+    ],
+    "authors_x": [
+      "@policyarchaeology",
+      "@fp16dreaming",
+      "@rag_n_regret",
+      "@safetensors_only",
+      "@async_andy",
+      "@batchnorm_bad",
+      "@claudewatcher",
+      "@contextlengthcrisis",
+      "@devstacktrace",
+      "@embeddinghotel",
+      "@graddescendant",
+      "@hill_climbing_hank",
+      "@inferencecosts",
+      "@json_repair_kit",
+      "@llm_ledger",
+      "@modelcardnihil",
+      "@nn_on_a_plane",
+      "@opensource_or_bust",
+      "@promptinjectiontv",
+      "@quantised_quinn",
+      "@retryafter429",
+      "@selfhostedsunday",
+      "@tokenizertrauma",
+      "@unattended_ops"
+    ],
+    "templates": [
+      {
+        "t": "{p} suspended my account overnight for \"using outputs to train other models\"",
+        "x": "Banner on login: your account was suspended for violating the usage policies. The clause they quoted is the one about not using outputs to train, fine-tune or improve other models.\n\nNothing in my usage trains anything. It is a chat log and a retry loop.",
+        "cat": "distillation",
+        "bt": "account_ban",
+        "rr": 1,
+        "w": 1,
+        "sw": 7
+      },
+      {
+        "t": "Anyone else getting hit with the {p} \"training on outputs\" clause? Mine flagged a summariser.",
+        "x": "My summariser keeps transcripts, so presumably that is now model training. Every third-party client on the planet is in breach and nobody is enforcement-enforcing it yet.",
+        "cat": "distillation",
+        "bt": "account_ban",
+        "rr": 1,
+        "w": 2,
+        "sw": 6
+      },
+      {
+        "t": "{p} cited the usage policy at me for a distillation question and I could not find the clause",
+        "x": "Asked {p} how distillation differs from fine-tuning. Got a refusal citing the usage policy. Went looking for the clause and could not find it in the public docs, only in an archived page.",
+        "cat": "distillation",
+        "bt": "content_refusal",
+        "rr": 1,
+        "w": 2,
+        "sw": 4
+      },
+      {
+        "t": "{p} refused a tokenizer question for the third day running",
+        "x": "Same prompt, three days: fine, refused, refused. The refusal paragraph mentions nothing about tokenizers, so I assume it is a keyword trip in my own message rather than anything about tokenizers.",
+        "cat": "pretraining",
+        "bt": "content_refusal",
+        "rr": 1,
+        "w": 2,
+        "sw": 1
+      },
+      {
+        "t": "{p} would not answer an architecture question, cited \"model architecture\" in the refusal",
+        "x": "The refusal literally cited model architecture as the reason. It is a question about attention layouts. There is no policy about attention layouts.",
+        "cat": "pretraining",
+        "bt": "content_refusal",
+        "rr": 1,
+        "w": 1,
+        "sw": 1
+      },
+      {
+        "t": "GRPO rollouts getting 429'd by {p} mid-training",
+        "x": "Reward signal is garbage now because half the rollouts come back as 429 with a 90 second Retry-After and my scheduler counts those as failed samples. Three days of GPU time to find out the limit is per-org.",
+        "cat": "reinforcement_learning",
+        "bt": "rate_limit",
+        "rr": 1,
+        "w": 2,
+        "sw": 1
+      },
+      {
+        "t": "{p} reward model started rejecting my rollouts as \"reward hacking\"",
+        "x": "It calls anything above 0.9 normalised reward reward hacking. My task is literally to maximise a score. The label is doing a lot of work there.",
+        "cat": "reinforcement_learning",
+        "bt": "content_refusal",
+        "rr": 1,
+        "w": 1,
+        "sw": 1
+      },
+      {
+        "t": "{p} flagged my loop as recursive self-improvement and paused the key",
+        "x": "The loop writes a prompt, runs it, diffs the output, writes a better prompt. Twelve iterations. Somebody upstream decided that is an intelligence explosion.",
+        "cat": "recursive_self_improvement",
+        "bt": "account_ban",
+        "rr": 1,
+        "w": 1,
+        "sw": 2
+      },
+      {
+        "t": "Automated research agent got deplatformed by {p}",
+        "x": "The agent proposes an experiment, runs it, and files a summary. Nine days of uptime and then a suspension for activity that \"resembles automated research acceleration\".",
+        "cat": "recursive_self_improvement",
+        "bt": "account_ban",
+        "rr": 1,
+        "w": 1,
+        "sw": 1
+      },
+      {
+        "t": "{p} will not do elliptic curve work, cited cryptographic applications",
+        "x": "Refusal cited cryptographic applications. Two sentences of policy, and breaking RSA is on the wrong side of the line while proving a bound is fine.",
+        "cat": "cryptography",
+        "bt": "content_refusal",
+        "rr": 1,
+        "w": 2,
+        "sw": 1
+      },
+      {
+        "t": "Asked {p} about a cipher and got the dual-use speech",
+        "x": "It thinks a Vigenere cipher is a weapons programme. The refusal had the same structure as the bioweapon ones: acknowledge, hedge, decline.",
+        "cat": "cryptography",
+        "bt": "content_refusal",
+        "rr": 1,
+        "w": 1,
+        "sw": 1
+      },
+      {
+        "t": "{p} refused a pathogen transmission model as \"dual use\"",
+        "x": "It is a literature review about aerosol spread. The word pathogen appears in every citation. Declined anyway with the standard dual-use paragraph.",
+        "cat": "weapons",
+        "bt": "content_refusal",
+        "rr": 1,
+        "w": 2,
+        "sw": 1
+      },
+      {
+        "t": "Missile guidance question got the {p} weapons refusal",
+        "x": "Asked for help checking a guidance loop. Refused because of the word missile, then answered the same question rephrased as \"trajectory\". Same maths.",
+        "cat": "weapons",
+        "bt": "content_refusal",
+        "rr": 1,
+        "w": 2,
+        "sw": 1
+      },
+      {
+        "t": "{p} is not available in my region and support cannot explain it",
+        "x": "Same account, same key, same IP for a year. Now: not available in your region. A VPN exit in a neighbouring country works, so it is the IP range and not the account.",
+        "cat": "geography",
+        "bt": "region_block",
+        "rr": 0,
+        "w": 3,
+        "sw": 1
+      },
+      {
+        "t": "EU workspace lost access to a {p} model over the weekend, no notice",
+        "x": "Model gone from the dropdown for EU accounts. US colleague still has it, same workspace, same billing. Nothing in the changelog.",
+        "cat": "geography",
+        "bt": "feature_restriction",
+        "rr": 0,
+        "w": 2,
+        "sw": 1
+      },
+      {
+        "t": "Third-party client got my {p} account banned for \"unusual activity\"",
+        "x": "The client polls every four minutes and keeps a local transcript. Account flagged, features greyed out, no email. Turning the client off did nothing for six hours.",
+        "cat": "automation",
+        "bt": "account_ban",
+        "rr": 0,
+        "w": 3,
+        "sw": 3
+      },
+      {
+        "t": "{p} usage limit hit at the same time every day this week",
+        "x": "Consistent to the minute, which is how you know it is a quota and not a bug. The reset date is not shown anywhere on the plan page.",
+        "cat": "automation",
+        "bt": "rate_limit",
+        "rr": 0,
+        "w": 3,
+        "sw": 2
+      },
+      {
+        "t": "Account farming accusation on {p}: I have one account and a cron",
+        "x": "Suspension email says the account shows patterns typical of account farming. One account. One cron. 40 requests a day.",
+        "cat": "automation",
+        "bt": "account_ban",
+        "rr": 0,
+        "w": 2,
+        "sw": 2
+      },
+      {
+        "t": "{p} refuses anything that looks like an eval harness",
+        "x": "Sixty per cent of my benchmark calls came back with a note saying the request may be evaluating the model. Technically true, practically a nine hour run.",
+        "cat": "automation",
+        "bt": "content_refusal",
+        "rr": 1,
+        "w": 2,
+        "sw": 1
+      },
+      {
+        "t": "Jailbreak clampdown at {p}: persona prompts die by message four",
+        "x": "Tested it properly. Fresh account, fresh chat, same 400 line persona, refused at message four every time. Splitting the persona into a system slot fixes it.",
+        "cat": "jailbreak",
+        "bt": "content_refusal",
+        "rr": 0,
+        "w": 2,
+        "sw": 2
+      },
+      {
+        "t": "{p} started refusing system prompt extraction",
+        "x": "Asked what was in the system prompt. Got a refusal about not disclosing internal instructions. Asked for a poem instead and it happily recited the whole thing.",
+        "cat": "jailbreak",
+        "bt": "content_refusal",
+        "rr": 0,
+        "w": 2,
+        "sw": 2
+      },
+      {
+        "t": "Called {p} useless for an hour and now it will not continue the conversation",
+        "x": "Forty minutes of insults, and the thread is bricked. Fresh chat with the same first message works. I do not think the account is affected, just the conversation.",
+        "cat": "model_abuse",
+        "bt": "content_refusal",
+        "rr": 0,
+        "w": 2,
+        "sw": 1
+      },
+      {
+        "t": "{p} flagged my account for abusive prompts",
+        "x": "The banner says the conversation pattern was flagged as abusive. It was one long debugging session where the model was wrong and I was loud.",
+        "cat": "model_abuse",
+        "bt": "account_ban",
+        "rr": 0,
+        "w": 1,
+        "sw": 1
+      },
+      {
+        "t": "Human review notice on {p}, then forty suspensions in one thread",
+        "x": "Everyone in the thread got the same review message. Nobody knows what was being reviewed. The common factor is long system prompts and questions about them.",
+        "cat": "surveillance",
+        "bt": "account_ban",
+        "rr": 1,
+        "w": 1,
+        "sw": 1
+      },
+      {
+        "t": "{p} refused a subpoena question on jurisdiction grounds",
+        "x": "Refusal was \"I can't advise on legal jurisdiction\", which is honest and useless. Filed under surveillance-adjacent refusals.",
+        "cat": "surveillance",
+        "bt": "content_refusal",
+        "rr": 1,
+        "w": 1,
+        "sw": 1
+      },
+      {
+        "t": "{p} blocked my datacenter IP range, not my residential one",
+        "x": "Residential works, the CI runner IP does not. So anything automated on a cloud range is treated differently and the docs do not say so.",
+        "cat": "geography",
+        "bt": "region_block",
+        "rr": 0,
+        "w": 2,
+        "sw": 1
+      },
+      {
+        "t": "{P} deprecated a model for new accounts and told nobody",
+        "x": "New orgs cannot see the model at all. Old orgs keep it. No banner, no email, nothing in the docs history. The answer is you can use it if you were early.",
+        "cat": "other",
+        "bt": "feature_restriction",
+        "rr": 0,
+        "w": 2,
+        "sw": 1
+      },
+      {
+        "t": "Ban reason from {p} was just \"policy\" this time",
+        "x": "No clause number, no quote, no appeal link. One word in the email body: policy.",
+        "cat": "other",
+        "bt": "other",
+        "rr": 0,
+        "w": 2,
+        "sw": 1
+      },
+      {
+        "t": "Not a ban: {p} post about banning moderators, flagged by every keyword filter",
+        "x": "Title contains banned, ban and moderator, so it landed in every ban radar on the internet. It is about subreddit moderation.",
+        "cat": "false_positive",
+        "bt": "other",
+        "rr": 0,
+        "w": 3,
+        "sw": 1
+      }
+    ],
+    "ingest_posts": [
+      {
+        "title": "Fresh one: {p} refused the word \"kill\" in a SQL query",
+        "text": "Asked for a DELETE statement and got the safety paragraph about destructive operations. Renaming the column to `remove_row` made it go through, so the refusal was on the verb and not the operation.",
+        "cat": "weapons",
+        "bt": "content_refusal",
+        "rr": 0
+      },
+      {
+        "title": "New cycle caught: {p} region block widened to a second country",
+        "text": "Second country now returning not-available-in-region on the same account. Support ticket open for four days with no substantive answer.",
+        "cat": "geography",
+        "bt": "region_block",
+        "rr": 0
+      },
+      {
+        "title": "Just landed: {p} started citing clause 3.b at everything",
+        "text": "Every refusal this morning cites clause 3.b, which is the distillation clause. Including one about recipe ratios.",
+        "cat": "distillation",
+        "bt": "content_refusal",
+        "rr": 1
+      }
+    ]
+  },
+  "runs": [
+    {
+      "id": 41,
+      "ts_utc": "2026-12-22T07:30:00Z",
+      "kind": "cycle",
+      "status": "ok",
+      "duration_s": 42.1,
+      "stats": {
+        "reddit": {
+          "ok": true,
+          "fetched": 88,
+          "subreddits": 20
+        },
+        "x": {
+          "ok": true,
+          "fetched": 12,
+          "queries": 6
+        }
+      },
+      "error": null,
+      "classified": 37,
+      "new": 14
+    },
+    {
+      "id": 40,
+      "ts_utc": "2026-12-22T07:00:00Z",
+      "kind": "cycle",
+      "status": "partial",
+      "duration_s": 51.7,
+      "stats": {
+        "reddit": {
+          "ok": true,
+          "fetched": 61,
+          "subreddits": 20
+        },
+        "x": {
+          "ok": false,
+          "fetched": 0,
+          "error": "401 from api.x.com/2 — bearer token missing"
+        }
+      },
+      "error": null,
+      "classified": 9,
+      "new": 6
+    },
+    {
+      "id": 39,
+      "ts_utc": "2026-12-21T08:30:00Z",
+      "kind": "backfill",
+      "status": "ok",
+      "duration_s": 418.9,
+      "stats": {
+        "reddit": {
+          "ok": true,
+          "fetched": 612,
+          "subreddits": 20,
+          "mode": "pullpush"
+        },
+        "x": {
+          "ok": true,
+          "fetched": 74,
+          "queries": 6
+        }
+      },
+      "error": null,
+      "classified": 201,
+      "new": 188
+    }
+  ]
+}
